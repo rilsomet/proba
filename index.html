@@ -382,8 +382,17 @@ window.__BS = {igrat};
   const zapomnit = () => { try { localStorage.setItem(PAMYAT, new Date().toISOString()); } catch (e) {} };
   const gB = br.querySelector('.br-gotovo b'), gP = br.querySelector('.br-gotovo p');
   const gTekst = [gB.innerHTML, gP.innerHTML];
+  // Человек пришёл из бота: бот кладёт в ссылку после «#» то, что уже знает (u — ник, n — имя, t — телефон).
+  // Часть после «#» не уходит на сервер. Читаем один раз, убираем из адреса и подставляем в пустые поля окна брони.
+  const izBota = (() => { const h = new URLSearchParams(location.hash.slice(1)); const o = {};
+    [['u', 'tg'], ['n', 'imya'], ['t', 'tel']].forEach(([k, pole]) => { const v = (h.get(k) || '').trim(); if (v && !v.includes('{{')) o[pole] = v; });
+    if (Object.keys(o).length) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    return o; })();
+  const podstavit = () => { Object.entries(izBota).forEach(([pole, v]) => { const x = f.elements[pole]; if (!x || x.value) return;
+      x.value = pole === 'tg' ? '@' + v.replace(/^@+/, '') : pole === 'tel' ? (v.replace(/\D/g, '').length >= 10 ? '+' + v.replace(/\D/g, '') : '') : v; });
+    proverit(); };
   const otkr = () => {
-    const bylo = uzhe();
+    const bylo = uzhe(); if (!bylo) setTimeout(podstavit, 0);
     gB.innerHTML = bylo ? 'Место уже за&nbsp;тобой' : gTekst[0];
     gP.innerHTML = bylo ? 'Ты уже занял место. Следи за&nbsp;новостями в&nbsp;моём Телеграме' : gTekst[1];
     br.classList.toggle('gotovo', bylo); document.documentElement.classList.add('br-otkr'); };
@@ -403,6 +412,15 @@ window.__BS = {igrat};
   const proba = /^\/(rilsomet-)?proba\//.test(location.pathname); // проверочная копия сайта — заявки помечаются
   const metka = [q.get('f'), q.get('utm_source'), q.get('utm_campaign'), q.get('utm_content')].filter(Boolean).join(' / ') || (document.referrer ? 'с сайта ' + new URL(document.referrer).hostname : 'прямой заход');
   const otkuda = (proba ? 'проверочная копия · ' : '') + metka;
+  // Счётчик заходов для воронки в Content OS (ЗАГОТОВКА 07.12): без личных данных — что случилось, метка, телефон/компьютер.
+  // Включён 07.12 (слово владельца 20:09); «почтальон» v3.
+  const SCHET = true;
+  const otmetka = {};
+  const schet = (sobytie) => { if (!SCHET || otmetka[sobytie]) return; otmetka[sobytie] = 1;
+    try { fetch(ZAYAVKI_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ tip: 'zahod', sobytie, otkuda, ustr: matchMedia('(pointer:coarse)').matches ? 'telefon' : 'kompyuter' }) }).catch(() => {}); } catch (e) {} };
+  schet('sait');
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href="#bron"],[data-bron]')) schet('okno'); });
   const knTekst = kn.textContent;
   f.addEventListener('submit', async (e) => {
     e.preventDefault(); if (kn.disabled) return;
@@ -417,7 +435,7 @@ window.__BS = {igrat};
       kn.textContent = 'Нет связи. Нажми ещё раз'; kn.disabled = false;
     }
   });
-  window.__BR = {otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }}; }
+  window.__BR = {otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
 </script>
 
 <style>
@@ -491,6 +509,40 @@ window.__BS = {igrat};
 
 
 
+
+<style>
+/* Блок 6 «Подвал» — тексты sait/teksty/podval.md; размеры и цвета — переменные --pv-* в :root (подбираются в образце).
+   Вид — класс у .pv: v-levo / v-centr / v-dve; фон: f-bel / f-chern / f-bez; ссылки: s-ser / s-sin / s-chern. */
+:root{--pv-verh:0px;--pv-vn:0px;--pv-pole-v:32px;--pv-pole-g:22px;--pv-niz:40px;--pv-radius:28px;--pv-zn-zazor:8px;--pv-brend-kto:8px;
+ --pv-kto-svyaz:18px;--pv-svyaz-doki:24px;--pv-doki-zazor:10px;--pv-doki-kopi:20px;--pv-kn-vys:44px;--pv-linia:.5px;
+ --pv-znak:28px;--pv-brend:19px;--pv-tekst-r:15px;--pv-melk:13px;--pv-tiho-pr:.55}
+.pv{--t:29,29,31;max-width:680px;margin:var(--pv-verh) auto 0;padding:var(--pv-pole-v) calc(var(--pv-pole-g) + var(--pv-vn)) calc(var(--pv-niz) + env(safe-area-inset-bottom));border-radius:var(--pv-radius) var(--pv-radius) 0 0;background:#fff;color:rgb(var(--t))}
+.pv.f-chern{--t:255,255,255;background:#000005}.pv.f-bez{background:transparent}
+.pv-brend{display:flex;align-items:center;gap:var(--pv-zn-zazor);font-weight:500;font-size:var(--pv-brend);letter-spacing:-.02em;color:inherit;text-decoration:none}
+.pv-brend img{width:var(--pv-znak);height:var(--pv-znak);border-radius:calc(var(--pv-znak) * .23)}
+.pv-kto{margin:var(--pv-brend-kto) 0 0;font-size:var(--pv-melk);line-height:1.4;color:rgba(var(--t),var(--pv-tiho-pr))}
+.pv-svyaz{display:inline-flex;align-items:center;gap:6px;margin:var(--pv-kto-svyaz) 0 0;height:var(--pv-kn-vys);padding:0 18px;border-radius:calc(var(--pv-kn-vys) / 2);background:var(--fon);color:inherit;font-weight:500;font-size:var(--pv-tekst-r);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pv.f-chern .pv-svyaz{background:rgba(255,255,255,.1)}.pv.f-bez .pv-svyaz{background:#fff}
+.pv-svyaz small{font-size:inherit;font-weight:350;color:rgba(var(--t),var(--pv-tiho-pr))}
+.pv-razd{margin:var(--pv-svyaz-doki) 0;border-top:var(--pv-linia) solid rgba(var(--t),.12)}
+.pv-doki{display:flex;flex-direction:column;gap:var(--pv-doki-zazor)}
+.pv-doki a{white-space:nowrap;font-size:var(--pv-tekst-r);text-decoration:none;color:rgba(var(--t),calc(var(--pv-tiho-pr) + .15))}
+.pv.s-sin .pv-doki a{color:var(--sin)}.pv.f-chern.s-sin .pv-doki a{color:#7FA2F5}.pv.s-chern .pv-doki a{color:rgb(var(--t))}
+.pv-kopi{margin:var(--pv-doki-kopi) 0 0;font-size:var(--pv-melk);color:rgba(var(--t),var(--pv-tiho-pr))}
+.pv.v-centr{text-align:center}.pv.v-centr .pv-brend{justify-content:center}.pv.v-centr .pv-doki{align-items:center}
+.pv.v-dve .pv-niz{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pv.v-dve .pv-kopi{margin:0;white-space:nowrap}
+</style>
+<footer class="pv v-levo f-bel s-ser" id="podval">
+<a class="pv-brend" href="#verh"><img src="znak.png" alt="" width="28" height="28">Рилсомёт</a>
+<p class="pv-kto">Харитонов Семён, самозанятый</p>
+<a class="pv-svyaz" href="https://t.me/tpxxar" target="_blank" rel="noopener"><small>Написать</small> @tpxxar</a>
+<div class="pv-razd"></div>
+<div class="pv-niz">
+<nav class="pv-doki" aria-label="Документы"><a href="politika.html" target="_blank" rel="noopener">Политика обработки данных</a><a href="soglasie.html" target="_blank" rel="noopener">Согласие на обработку данных</a></nav>
+<p class="pv-kopi">© 2026 Рилсомёт</p>
+</div>
+</footer>
+
 <script src="demo/demo.js"></script>
 <script>{ try { rilsometDemo(document.getElementById('scena'), 'demo/', document.getElementById('polosa')); } catch (e) { console.error(e); } }</script>
 
@@ -501,6 +553,7 @@ window.__BS = {igrat};
   .nav{max-width:430px;margin:0 auto}
   .hero,.vs,.nz,.fin,.qa{max-width:430px}
   .br{max-width:430px}
+  .pv{max-width:430px}
   .hero h1{font-size:calc((430px - 2 * var(--pole-ofer))/12.1)} /* как на телефоне шириной 430 */
 }
 </style>

@@ -376,7 +376,17 @@ window.__BS = {igrat};
 <script>
 { const o = document.getElementById('br-o'), br = o.querySelector('.br'), f = document.getElementById('br-forma'), kn = f.querySelector('[type=submit]');
   let kak = '';
-  const otkr = () => { br.classList.remove('gotovo'); document.documentElement.classList.add('br-otkr'); };
+  // Повторная заявка: браузер помнит, что человек уже занял место, и вместо формы сразу показывает «Место уже за тобой».
+  const PAMYAT = 'rilsomet-bron';
+  const uzhe = () => { try { return !!localStorage.getItem(PAMYAT); } catch (e) { return false; } };
+  const zapomnit = () => { try { localStorage.setItem(PAMYAT, new Date().toISOString()); } catch (e) {} };
+  const gB = br.querySelector('.br-gotovo b'), gP = br.querySelector('.br-gotovo p');
+  const gTekst = [gB.innerHTML, gP.innerHTML];
+  const otkr = () => {
+    const bylo = uzhe();
+    gB.innerHTML = bylo ? 'Место уже за&nbsp;тобой' : gTekst[0];
+    gP.innerHTML = bylo ? 'Ты уже занял место. Следи за&nbsp;новостями в&nbsp;моём Телеграме' : gTekst[1];
+    br.classList.toggle('gotovo', bylo); document.documentElement.classList.add('br-otkr'); };
   const zakr = () => document.documentElement.classList.remove('br-otkr');
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#bron"],[data-bron]'); if (a) { e.preventDefault(); otkr(); } if (e.target.closest('[data-zakr]')) zakr(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zakr(); });
@@ -401,7 +411,7 @@ window.__BS = {igrat};
     kn.disabled = true; kn.textContent = 'Отправляем…';
     try {
       await fetch(ZAYAVKI_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
-      br.classList.add('gotovo'); f.reset(); kak = ''; f.querySelectorAll('.br-per button').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
+      zapomnit(); br.classList.add('gotovo'); f.reset(); kak = ''; f.querySelectorAll('.br-per button').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
       kn.textContent = knTekst;
     } catch (err) {
       kn.textContent = 'Нет связи. Нажми ещё раз'; kn.disabled = false;

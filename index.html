@@ -641,6 +641,12 @@ window.__BS = {igrat};
 .br.gotovo form{display:none}.br.gotovo .br-gotovo{display:block}.br.gotovo .br-gotovo i{transform:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.br,.br-fon,.br-gotovo i{transition:none}}
 html.br-srazu .br,html.br-srazu .br-fon{transition:none}
+/* Просвет снизу в браузере Телеграма и в Safari на новых iPhone (замечание владельца 08.12): их нижняя панель прозрачная и плавает
+   над страницей, а окно брони браузер обрезает по краю экрана — под панелью виден сам сайт. Поэтому, пока окно открыто, сайт
+   под ним прячем (после того как окно доехало), а фон страницы — белый, как окно: под панелью только белое. Закрытие — сайт сразу на месте. */
+html.br-otkr,html.br-otkr body{background:#fff}
+html.br-otkr body>:not(#br-o){visibility:hidden;transition:visibility 0s .3s}
+html.br-srazu body>:not(#br-o){transition:none}
 </style>
 <section class="fin v-sin r-a" id="bron" aria-labelledby="fin-zag">
 <div class="fin-k">

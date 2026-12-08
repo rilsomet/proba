@@ -42,7 +42,7 @@
 /* сайт листается только вниз: в Safari на iPhone наклонённые сцены анимаций раздували ширину страницы, и она ездила вбок
    (замечание владельца 08.12 11:34). Сцены обрезаются по своей карточке (contain:paint), а вбок страница не листается вовсе */
 html{scroll-behavior:smooth;scroll-padding-top:64px;overflow-x:hidden}
-button,a,label,input{-webkit-tap-highlight-color:transparent}
+button,a,label,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{margin:0;background:var(--fon);color:var(--ink);font:350 17px/1.47 Stolzl,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -54,7 +54,7 @@ a{color:inherit;text-decoration:none}
 .znak{display:flex;align-items:center;gap:9px;font-weight:500;font-size:16px;letter-spacing:-.02em}
 .znak img{width:var(--znak);height:var(--znak);border-radius:calc(var(--znak) * .227);box-shadow:0 2px 6px rgba(22,52,140,.18)}
 .mini{background:var(--sin);color:#fff;font-size:13px;font-weight:500;padding:8px 15px;border-radius:980px;transition:background .2s}
-.mini:hover{background:var(--sin-zhat)}
+@media (hover:hover){.mini:hover{background:var(--sin-zhat)}}
 /* пометка «программа для Mac» в шапке — варианты классом у body (слово владельца 08.12 11:17):
    sh-ryadom — «для Mac» серым в строку с именем; sh-pod — вторая строчка «программа для macOS» под именем;
    sh-metka — маленькая метка «macOS» после имени; sh-polosa — тонкая чёрная полоса над шапкой; без класса — как было */
@@ -118,7 +118,7 @@ body.sh-polosa .nav-pol{display:block}
 .fakty.p-sin .glavnyy{background:linear-gradient(180deg,var(--sin-verh),var(--sin-niz));color:#fff}.fakty.p-sin .glavnyy span{color:rgba(255,255,255,.78)}
 .knopki{margin-top:var(--plitki-knopka);display:flex;flex-direction:column;align-items:center}
 .glav{display:inline-flex;align-items:center;justify-content:center;height:var(--knopka-vys);background:var(--sin);color:#fff;font-weight:500;font-size:var(--knopka-shrift);padding:0 28px;border-radius:980px;box-shadow:0 6px 18px rgba(47,95,214,.28);transition:background .2s,transform .2s}
-.glav:hover{background:var(--sin-zhat)}.glav:active{transform:scale(.97)}
+@media (hover:hover){.glav:hover{background:var(--sin-zhat)}}.glav:active{transform:scale(.97)}
 /* «Без правок» под подзаголовком — пометка с галочкой (слово владельца 08.12) */
 .bezpr{display:inline-flex;align-items:center;gap:6px;margin:var(--bp-otst) 0 0;padding:5px 12px 5px 9px;border-radius:980px;background:color-mix(in srgb,var(--sin) calc(var(--bp-ton) * 100%),#fff);color:var(--bp-cvet);font-weight:500;font-size:var(--bp-shrift);line-height:1.2}
 .bezpr svg{flex:none;width:calc(var(--bp-shrift) + 2px);height:calc(var(--bp-shrift) + 2px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -296,7 +296,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .sv p{margin:var(--sv-zag-str) auto 0;max-width:30em;font-size:var(--sv-str);line-height:1.4;color:var(--seryy);text-wrap:balance}
 /* кнопка «Хочу себе» под анимацией — бежевая с чёрным текстом, открывает окно брони, как «Занять место» (слово владельца 08.12 11:20) */
 .sv .kn{margin-top:var(--sv-an-kn);background:var(--sv-kn-fon);color:var(--sv-kn-tekst)}
-.sv .kn:hover{background:color-mix(in srgb,var(--sv-kn-fon) 92%,#000)}
+@media (hover:hover){.sv .kn:hover{background:color-mix(in srgb,var(--sv-kn-fon) 92%,#000)}}
 .sv-an{margin-top:var(--sv-str-an);width:100%;aspect-ratio:9/16;overflow:hidden;contain:paint;border-radius:var(--sv-radius);clip-path:inset(0 round var(--sv-radius));background:var(--scena-fon,#F5F5F7)}
 </style>
 <section class="sv" id="stil" aria-labelledby="sv-zag">
@@ -551,7 +551,7 @@ window.__BS = {igrat};
 .fin.v-sin .fz-a .tiho,.fin.v-sin .fz-b small,.fin.v-ekran .fz-a .tiho,.fin.v-ekran .fz-b small{color:rgba(255,255,255,.7)}
 .fin.v-sin .fz-c small,.fin.v-ekran .fz-c small{color:#fff}
 .fin.v-sin p,.fin.v-ekran p{color:rgba(255,255,255,.82)}
-.fin.v-sin .kn,.fin.v-ekran .kn{background:#fff;color:var(--sin)}.fin.v-sin .kn:hover,.fin.v-ekran .kn:hover{background:#EEF2FC}
+.fin.v-sin .kn,.fin.v-ekran .kn{background:#fff;color:var(--sin)}@media (hover:hover){.fin.v-sin .kn:hover,.fin.v-ekran .kn:hover{background:#EEF2FC}}
 .fin.v-noch .fin-k{position:relative;overflow:hidden;isolation:isolate;background:#05060A;color:#fff;box-shadow:0 26px 50px -20px rgba(20,30,70,.6)}
 .fin.v-noch .fin-k::before{content:"";position:absolute;z-index:-1;left:50%;top:-55%;width:150%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(85,133,242,.6),rgba(85,133,242,0));animation:fin-svet 7s ease-in-out infinite alternate}
 .fin.v-noch .fz-a .tiho,.fin.v-noch .fz-b small{color:#8E8E93}
@@ -565,7 +565,7 @@ window.__BS = {igrat};
 .fin.v-bezh .fz-a .tiho,.fin.v-bezh .fz-b small{color:#9C8B76}
 .fin.v-bezh .fz-c small{color:#2F5FD6}
 .fin.v-bezh p{color:#6B5A48}
-.fin.v-bezh .kn{background:#2A1D14;color:#F6EEDC}.fin.v-bezh .kn:hover{background:#3E2C20}
+.fin.v-bezh .kn{background:#2A1D14;color:#F6EEDC}@media (hover:hover){.fin.v-bezh .kn:hover{background:#3E2C20}}
 .fin.v-ekran{max-width:none;padding:0;margin-bottom:var(--fb-niz)}
 .fin.v-ekran .fin-k{display:flex;flex-direction:column;justify-content:center;min-height:78vh;min-height:78svh;padding:48px 28px;border-radius:0}
 .fin.v-sin .fin-k,.fin.v-noch .fin-k,.fin.v-bezh .fin-k{padding-top:calc(var(--fb-k-pole) * 1.45);padding-bottom:calc(var(--fb-k-pole) * 1.2)}
@@ -574,7 +574,7 @@ window.__BS = {igrat};
 .fin.v-ekran .kn{max-width:420px;margin-left:auto;margin-right:auto}
 @media (prefers-reduced-motion:reduce){.fin.v-noch .fin-k::before,.fin.v-noch .kn{animation:none}}
 .kn{display:flex;align-items:center;justify-content:center;width:100%;height:var(--fb-kn-vys);border:0;border-radius:980px;background:var(--sin);color:#fff;font:500 17px Stolzl,system-ui,sans-serif;cursor:pointer;transition:background .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
-.kn:hover{background:var(--sin-zhat)}
+@media (hover:hover){.kn:hover{background:var(--sin-zhat)}}
 .kn:disabled{opacity:.35;cursor:default;background:var(--sin)}
 /* окно брони */
 .br-fon{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s ease}
@@ -659,7 +659,16 @@ window.__BS = {igrat};
     gP.innerHTML = bylo ? 'Следи за&nbsp;новостями в&nbsp;моём Телеграм' : gTekst[1];
     br.classList.toggle('gotovo', bylo); document.documentElement.classList.add('br-otkr'); };
   const zakr = () => document.documentElement.classList.remove('br-otkr');
-  document.addEventListener('click', (e) => { const a = e.target.closest('a[href="#bron"],[data-bron]'); if (a) { e.preventDefault(); otkr(); } if (e.target.closest('[data-zakr]')) zakr(); });
+  // На iPhone первое нажатие иногда не доходило до «щелчка»: кнопка темнела, окно не открывалось (замечание владельца 08.12 12:02).
+  // Поэтому окно открывается прямо по отпусканию пальца, если палец не листал; «щелчок» следом ничего не ломает, а случайное
+  // закрытие тем же касанием отсекается.
+  const KNOPKA = 'a[href="#bron"],[data-bron]'; let pd = null, tOtkr = 0;
+  const otkrNa = () => { if (!document.documentElement.classList.contains('br-otkr')) { tOtkr = Date.now(); otkr(); } };
+  document.addEventListener('pointerdown', (e) => { pd = e.pointerType === 'mouse' ? null : {x: e.clientX, y: e.clientY, t: Date.now()}; }, {passive: true});
+  document.addEventListener('pointerup', (e) => { if (!pd || !e.target.closest(KNOPKA)) return;
+    if (Math.hypot(e.clientX - pd.x, e.clientY - pd.y) < 12 && Date.now() - pd.t < 800) otkrNa(); pd = null; }, {passive: true});
+  document.addEventListener('click', (e) => { const a = e.target.closest(KNOPKA); if (a) { e.preventDefault(); otkrNa(); return; }
+    if (e.target.closest('[data-zakr]') && Date.now() - tOtkr > 450) zakr(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zakr(); });
   const proverit = () => { const d = new FormData(f); kn.disabled = !(String(d.get('imya')).trim() && String(d.get('tg')).replace('@', '').trim() && String(d.get('tel')).replace(/\D/g, '').length >= 10 && kak && d.get('sogl')); };
   // один «@» в нике и один «+7» в телефоне, даже если человек вставил своё

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Рилсомёт</title>
 <!-- шрифты грузятся первыми: вступление показывает оффер сразу в Stolzl, без подмены шрифта на лету (замечание владельца 08.12 11:45) -->
-<link rel="preload" href="shrifty/stolzl_medium.otf" as="font" type="font/otf" crossorigin>
-<link rel="preload" href="shrifty/stolzl_book.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="shrifty/stolzl_medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="shrifty/stolzl_book.woff2" as="font" type="font/woff2" crossorigin>
 <!-- до первой отрисовки: шапка и всё вокруг оффера скрыты, пока идёт вступление — без мелькания в первые доли секунды -->
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vst-idet');</script>
 <style>
@@ -14,9 +14,9 @@
    PICTURE: живая сцена 9:16 из системы монтажа в карточке. COLOUR: #F5F5F7 фон, #1D1D1F текст, два серых; акцент — синий
    из значка «0 мин» (кнопки и главное «0 минут»); зелёная точка — только «работает». TYPE: Stolzl.
    LAYOUT: телефон первым, всё по центру, заголовок ромбом. Все отступы — ручки ниже (:root), подбираются в образце. */
-@font-face{font-family:Stolzl;src:url(shrifty/stolzl_book.otf) format("opentype");font-weight:350;font-display:swap}
-@font-face{font-family:Stolzl;src:url(shrifty/stolzl_regular.otf) format("opentype");font-weight:400;font-display:swap}
-@font-face{font-family:Stolzl;src:url(shrifty/stolzl_medium.otf) format("opentype");font-weight:500;font-display:swap}
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_book.woff2) format("woff2");font-weight:350;font-display:swap}
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_medium.woff2) format("woff2");font-weight:500;font-display:swap}
 :root{--fon:#F5F5F7;--ink:#1D1D1F;--seryy:#6E6E73;--tihiy:#86868B;--zel:#30B15B;
  --sin:#2F5FD6;--sin-verh:#5585F2;--sin-niz:#2C59D2;--sin-zhat:#244BB0}
 /* ручки первого экрана — одним местом; значения подобрал владелец в образце (07.12 13:39), записаны в brend/baza.md */
@@ -72,7 +72,7 @@ body.sh-polosa .nav-pol{display:block}
 </style>
 <div class="nav-pol">Программа для Mac <span>· не курс</span></div>
 <header class="nav">
-<a class="znak bez-znaka" href="#verh"><img src="znak.png" alt="" width="28" height="28"><span class="zn-t"><span>Рилсомёт <span class="zn-mac">для Mac</span></span><span class="zn-pod">программа для macOS</span></span><span class="zn-metka">macOS</span></a>
+<a class="znak" href="#verh"><span class="zn-t"><span>Рилсомёт <span class="zn-mac">для Mac</span></span><span class="zn-pod">программа для macOS</span></span><span class="zn-metka">macOS</span></a>
 <a class="mini" href="#bron">Занять место</a>
 </header>
 
@@ -180,8 +180,8 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
     sloy = document.createElement('div'); sloy.className = 'vstup'; sloy.setAttribute('aria-hidden', 'true'); sloy.innerHTML = '<h1>' + ofer.innerHTML + '</h1>';
     document.body.appendChild(sloy); kor.classList.add('vst-idet'); const h = sloy.firstChild;
     ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((e) => addEventListener(e, propusk, {capture: true, passive: true}));
-    // оффер показываем, когда шрифт уже загружен (не дольше 1,2 с), — тогда он не меняет размер на лету и едет на место плавно
-    const zhdat = Promise.race([document.fonts ? document.fonts.load('500 36px Stolzl').then(() => document.fonts.ready).catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]);
+    // оффер показываем, когда загружен его шрифт (только он, не дольше 1 с), — тогда он не меняет размер на лету и едет на место плавно
+    const zhdat = Promise.race([document.fonts ? document.fonts.load('500 36px Stolzl').catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1000))]);
     // шрифт не загрузился — всё равно показываем (никогда не оставляем пустой экран)
     const idti = () => { if (!sloy) return; requestAnimationFrame(() => sloy && sloy.classList.add('poyav'));
     potom(() => { if (!sloy) return;
@@ -808,7 +808,12 @@ window.__BS = {igrat};
 </footer>
 
 <script src="demo/demo.js"></script>
-<script>{ try { rilsometDemo(document.getElementById('scena'), 'demo/', document.getElementById('polosa')); } catch (e) { console.error(e); } }</script>
+<script>
+// первая анимация стартует, когда шрифт оффера уже пришёл: её видео (~2 МБ) не отнимают у телефона первые секунды —
+// оффер появляется сразу и при первом заходе (замечание владельца 08.12 11:55); пока идёт вступление, сцену всё равно не видно
+{ const start = () => { try { rilsometDemo(document.getElementById('scena'), 'demo/', document.getElementById('polosa')); } catch (e) { console.error(e); } };
+  Promise.race([document.fonts ? document.fonts.load('500 36px Stolzl').catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1000))]).then(() => setTimeout(start, 200)); }
+</script>
 
 <style>
 /* ВРЕМЕННО, до компьютерной версии (слово владельца 07.12): на широком экране сайт стоит по центру колонкой ширины телефона —

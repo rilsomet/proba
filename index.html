@@ -686,8 +686,12 @@ window.__BS = {igrat};
   const x2b = document.getElementById('br-x2');
   const x2set = (v, otvet) => { x2 = v; x2v = otvet || (v ? 'da' : ''); x2b.classList.toggle('on', v); x2b.querySelector('.x2-kn').setAttribute('aria-checked', v);
     x2b.querySelectorAll('[data-x2]').forEach((b) => { const on = b.dataset.x2 === x2v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); };
-  x2b.querySelector('.x2-kn').addEventListener('click', () => x2set(!x2));
-  x2b.querySelectorAll('[data-x2]').forEach((b) => b.addEventListener('click', () => x2set(b.dataset.x2 === 'da', b.dataset.x2)));
+  // Раскрытие ×2 растёт ВВЕРХ (слово владельца 08.12 14:21): низ окна и кнопка «Занять место» стоят на месте, картинка и текст
+  // выдвигаются над галочкой — всё видно сразу, листать не нужно. Пока идёт раскрытие, окно держит расстояние до своего низа.
+  const x2derzhat = () => { const br0 = document.querySelector('.br'); const niz = br0.scrollHeight - br0.scrollTop - br0.clientHeight; const t0 = performance.now();
+    const shag = () => { br0.scrollTop = br0.scrollHeight - br0.clientHeight - niz; if (performance.now() - t0 < 600) requestAnimationFrame(shag); }; requestAnimationFrame(shag); };
+  x2b.querySelector('.x2-kn').addEventListener('click', () => { x2derzhat(); x2set(!x2); });
+  x2b.querySelectorAll('[data-x2]').forEach((b) => b.addEventListener('click', () => { x2derzhat(); x2set(b.dataset.x2 === 'da', b.dataset.x2); }));
   const izBota = (() => { const h = new URLSearchParams(location.hash.slice(1)); const o = {};
     [['u', 'tg'], ['n', 'imya'], ['t', 'tel']].forEach(([k, pole]) => { const v = (h.get(k) || '').trim(); if (v && !v.includes('{{')) o[pole] = v; });
     if (Object.keys(o).length || izX2) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
@@ -753,7 +757,8 @@ window.__BS = {igrat};
     }
   });
   if (izX2) setTimeout(() => { tOtkr = Date.now(); otkr(); }, 350);
-  window.__BR = {x2: () => { x2rezhim = true; otkr(); }, otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { pomnyu = false; try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
+  const gotovoX2 = () => { otkr(); gB.innerHTML = 'Место за&nbsp;тобой, спец условия&nbsp;×2.'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм, чтобы договориться о&nbsp;времени.'; br.classList.add('gotovo'); };
+  window.__BR = {gotovoX2, x2: () => { x2rezhim = true; otkr(); }, otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { pomnyu = false; try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
 </script>
 
 <style>

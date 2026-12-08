@@ -580,7 +580,7 @@ window.__BS = {igrat};
 .kn:disabled{opacity:.35;cursor:default;background:var(--sin)}
 /* окно брони */
 .br-fon{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s ease}
-.br{position:fixed;left:0;right:0;bottom:-120px;z-index:41;max-width:560px;margin:0 auto;max-height:calc(92vh + 120px);overflow:auto;overscroll-behavior:contain;padding:10px var(--f-pole) calc(var(--f-pole) + env(safe-area-inset-bottom) + 120px);border-radius:var(--f-radius) var(--f-radius) 0 0;background:#fff;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.25,1);will-change:transform;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.br{position:fixed;left:0;right:0;bottom:-120px;z-index:41;max-width:560px;margin:0 auto;max-height:calc(92vh + 120px);max-height:calc(min(86svh, var(--vidno, 100svh) * .86) + 120px);overflow:auto;overscroll-behavior:contain;padding:10px var(--f-pole) calc(var(--f-pole) + env(safe-area-inset-bottom) + 120px);border-radius:var(--f-radius) var(--f-radius) 0 0;background:#fff;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.25,1);will-change:transform;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
 .br-otkr .br-fon{opacity:1;pointer-events:auto}.br-otkr .br{transform:none}
 .br-ruchka{width:36px;height:5px;margin:0 auto 14px;border-radius:3px;background:#D1D1D6}
 .br-x{position:absolute;right:14px;top:14px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(29,29,31,.07);color:var(--seryy);font-size:0;cursor:pointer}
@@ -644,6 +644,8 @@ html.br-srazu .br,html.br-srazu .br-fon{transition:none}
 /* Просвет снизу в браузере Телеграма и в Safari на новых iPhone (замечание владельца 08.12): их нижняя панель прозрачная и плавает
    над страницей, а окно брони браузер обрезает по краю экрана — под панелью виден сам сайт. Поэтому, пока окно открыто, сайт
    под ним прячем (после того как окно доехало), а фон страницы — белый, как окно: под панелью только белое. Закрытие — сайт сразу на месте. */
+/* Верх окна (замечание владельца 08.12 15:00): «vh» на iPhone считает экран так, будто панелей браузера нет, — в Телеграме окно выходило
+   выше видимой части и его верх уходил под верхнюю панель. Теперь высота — от реально видимой части экрана (svh и --vidno из скрипта). */
 html.br-otkr,html.br-otkr body{background:#fff}
 html.br-otkr body>:not(#br-o){visibility:hidden;transition:visibility 0s .3s}
 html.br-srazu body>:not(#br-o){transition:none}
@@ -782,6 +784,10 @@ html.br-srazu body>:not(#br-o){transition:none}
   const gotovoX2 = () => { otkr(); gB.innerHTML = 'Место за&nbsp;тобой<br>'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм<br>чтобы договориться о&nbsp;времени на созвон<br>и фиксации за тобой 2х.<small class="br-mel">Следи за&nbsp;новостями в&nbsp;моём Телеграм</small>'; br.classList.add('gotovo'); };
   // вход из второго сообщения бота: окно уже открыто с первого кадра (класс br-otkr стоит с самого начала страницы), здесь только
   // включаем ×2 и подставляем ник; плавность возвращаем после первой отрисовки — чтобы закрытие и следующие открытия шли как обычно
+  // видимая высота экрана (без панелей браузера) — для высоты окна брони
+  // пока открыта клавиатура (курсор в поле), высоту не трогаем — окно не прыгает под пальцем
+  const vidno = () => { if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const v = window.visualViewport; document.documentElement.style.setProperty('--vidno', (v ? v.height : innerHeight) + 'px'); };
+  vidno(); if (window.visualViewport) visualViewport.addEventListener('resize', vidno); addEventListener('resize', vidno);
   if (izX2) { tOtkr = Date.now(); otkr(); requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('br-srazu'))); }
   window.__BR = {gotovoX2, x2: () => { x2rezhim = true; otkr(); }, otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { pomnyu = false; try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
 </script>

@@ -634,6 +634,7 @@ window.__BS = {igrat};
 .br-gotovo i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--sin);transform:scale(.6);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s}
 .br-gotovo b{display:block;font-weight:500;font-size:var(--f-zag);letter-spacing:-.03em}
 .br-gotovo p{margin:6px 0 0;font-size:var(--f-str);color:var(--seryy)}
+.br-gotovo .br-mel{display:block;margin-top:10px;font-size:13px;color:var(--tihiy)}
 .br-gotovo .br-kanal{display:inline-flex;align-items:center;gap:6px;height:44px;margin:18px 0 6px;padding:0 20px;border-radius:22px;background:var(--fon);color:var(--ink);font-weight:500;font-size:16px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .br-gotovo .br-kanal svg{color:var(--seryy)}
 .br.gotovo form{display:none}.br.gotovo .br-gotovo{display:block}.br.gotovo .br-gotovo i{transform:none;opacity:1}
@@ -749,7 +750,7 @@ window.__BS = {igrat};
     kn.disabled = true; kn.textContent = 'Отправляем…';
     try {
       if (!OBRAZEC) await fetch(ZAYAVKI_URL, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
-      if (x2) { gB.innerHTML = 'Место за&nbsp;тобой, спец условия&nbsp;×2.'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм, чтобы договориться о&nbsp;времени.'; }
+      if (x2) { gB.innerHTML = 'Место за&nbsp;тобой, спец условия&nbsp;×2.'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм, чтобы договориться о&nbsp;времени.<small class="br-mel">Следи за&nbsp;новостями в&nbsp;моём Телеграм</small>'; }
       zapomnit(); x2rezhim = false; br.classList.add('gotovo'); f.reset(); kak = ''; f.querySelectorAll('.br-per button').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); });
       kn.textContent = knTekst;
     } catch (err) {
@@ -757,7 +758,7 @@ window.__BS = {igrat};
     }
   });
   if (izX2) setTimeout(() => { tOtkr = Date.now(); otkr(); }, 350);
-  const gotovoX2 = () => { otkr(); gB.innerHTML = 'Место за&nbsp;тобой, спец условия&nbsp;×2.'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм, чтобы договориться о&nbsp;времени.'; br.classList.add('gotovo'); };
+  const gotovoX2 = () => { otkr(); gB.innerHTML = 'Место за&nbsp;тобой, спец условия&nbsp;×2.'; gP.innerHTML = 'Менеджер напишет тебе в&nbsp;Телеграм, чтобы договориться о&nbsp;времени.<small class="br-mel">Следи за&nbsp;новостями в&nbsp;моём Телеграм</small>'; br.classList.add('gotovo'); };
   window.__BR = {gotovoX2, x2: () => { x2rezhim = true; otkr(); }, otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { pomnyu = false; try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
 </script>
 

@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Рилсомёт</title>
+<!-- шрифты грузятся первыми: вступление показывает оффер сразу в Stolzl, без подмены шрифта на лету (замечание владельца 08.12 11:45) -->
+<link rel="preload" href="shrifty/stolzl_medium.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="shrifty/stolzl_book.otf" as="font" type="font/otf" crossorigin>
+<!-- до первой отрисовки: шапка и всё вокруг оффера скрыты, пока идёт вступление — без мелькания в первые доли секунды -->
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('vst-idet');</script>
 <style>
 /* VOICE: спокойно и точно, как Apple. IDEA: первый экран — сам продукт в работе: настоящая анимация «Claude сам монтирует».
    PICTURE: живая сцена 9:16 из системы монтажа в карточке. COLOUR: #F5F5F7 фон, #1D1D1F текст, два серых; акцент — синий
@@ -133,7 +138,7 @@ body.sh-polosa .nav-pol{display:block}
 .vstup{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:0 var(--pole-ofer);background:var(--fon);pointer-events:auto}
 .vstup h1{margin:0;white-space:nowrap;font-weight:500;font-size:clamp(20px,calc((100vw - 2 * var(--pole-ofer))/12.1),36px);line-height:1.08;letter-spacing:-.05em;text-align:center;transform-origin:50% 50%;opacity:0;transform:scale(var(--vst-masht))}
 .vstup h1 .tiho{color:var(--tihiy)}
-.vstup.poyav h1{opacity:1;transition:opacity .45s ease}
+.vstup.poyav h1{opacity:1;transition:opacity .3s ease}
 .vstup.uhod{background:transparent;transition:background var(--vst-poezdka) ease}
 .vstup.uhod h1{transition:transform var(--vst-poezdka) cubic-bezier(.65,0,.25,1)}
 html.vst-idet #ofer{opacity:0}
@@ -175,15 +180,23 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
     sloy = document.createElement('div'); sloy.className = 'vstup'; sloy.setAttribute('aria-hidden', 'true'); sloy.innerHTML = '<h1>' + ofer.innerHTML + '</h1>';
     document.body.appendChild(sloy); kor.classList.add('vst-idet'); const h = sloy.firstChild;
     ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((e) => addEventListener(e, propusk, {capture: true, passive: true}));
-    requestAnimationFrame(() => sloy && sloy.classList.add('poyav'));
-    potom(() => { if (!sloy) return; const a = h.getBoundingClientRect(), b = ofer.getBoundingClientRect(), m = b.width / (a.width / parseFloat(getComputedStyle(kor).getPropertyValue('--vst-masht')));
+    // оффер показываем, когда шрифт уже загружен (не дольше 1,2 с), — тогда он не меняет размер на лету и едет на место плавно
+    const zhdat = Promise.race([document.fonts ? document.fonts.load('500 36px Stolzl').then(() => document.fonts.ready).catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, 1200))]);
+    // шрифт не загрузился — всё равно показываем (никогда не оставляем пустой экран)
+    const idti = () => { if (!sloy) return; requestAnimationFrame(() => sloy && sloy.classList.add('poyav'));
+    potom(() => { if (!sloy) return;
+      // мерим сами строки текста (а не ширину блока): у настоящего оффера блок во всю ширину, у копии — по тексту; из-за этого
+      // раньше копия вырастала крупнее и в конце скачком садилась (замечание владельца 08.12 11:45). Масштаб — по размеру шрифта.
+      const tekst = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      const a = tekst(h), b = tekst(ofer), m = parseFloat(getComputedStyle(ofer).fontSize) / parseFloat(getComputedStyle(h).fontSize);
       const dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
-      sloy.classList.add('uhod'); h.style.transform = `translate(${dx}px,${dy}px) scale(${b.width / a.width * parseFloat(getComputedStyle(kor).getPropertyValue('--vst-masht'))})`; void m;
+      sloy.classList.add('uhod'); h.style.transform = `translate(${dx}px,${dy}px) scale(${m})`;
       potom(() => { kor.classList.remove('vst-idet'); if (sloy) { sloy.remove(); sloy = null; } idet = false;
-        ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((e) => removeEventListener(e, propusk, true)); posle(); }, sek('--vst-poezdka')); }, sek('--vst-pauza'));
+        ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach((e) => removeEventListener(e, propusk, true)); posle(); }, sek('--vst-poezdka')); }, sek('--vst-pauza')); };
+    zhdat.then(idti, idti);
   };
   window.__VST = {igrat, blik: posle};
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', igrat); else igrat(); }
+  igrat(); }
 </script>
 
 <style>
@@ -192,7 +205,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
    точка идёт по шагам, текущий шаг чёрный, остальные серые. Внизу плашка «Без правок». Ручки — --kr-* (подбираются в образце). */
 :root{--kr-verh:0px;--kr-pole:15px;--kr-niz:56px;--kr-radius:28px;--kr-k-pole:26px;--kr-fon:#F6EEDC;--kr-zag-cvet:#2A1D14;--kr-zag-tiho:#9C8B76;--kr-metka-fon:rgba(42,29,20,.07);--kr-metka-cvet:#6B5A48;--kr-metka:13px;--kr-zag:26px;--kr-zag-sp:22px;
  --kr-ok-fon:#FFFFFF;--kr-ok-radius:20px;--kr-ok-pole:18px;--kr-ok-zag:15px;--kr-str:16px;--kr-str-pole:7px;--kr-pod:13.5px;
- --kr-seryy:#8E8E93;--kr-tekst:#1D1D1F;--kr-liniya:#D1D1D6;--kr-tochka:#D97757;--kr-start:.3s;--kr-shag:1s;
+ --kr-seryy:#8E8E93;--kr-tekst:#1D1D1F;--kr-liniya:#D1D1D6;--kr-tochka:#D97757;--kr-start:.3s;--kr-shag:.8s;
  --kr-bp-otst:22px;--kr-bp-radius:18px;--kr-bp-shrift:16px;--kr-bp-fon:#2F5FD6;--kr-bp-rost:.7s}
 .kr{max-width:680px;margin:var(--kr-verh) auto 0;padding:0 var(--kr-pole) var(--kr-niz)}
 .kr-k{padding:var(--kr-k-pole) 22px;border-radius:var(--kr-radius);background:var(--kr-fon);color:var(--kr-zag-cvet)}
@@ -812,12 +825,12 @@ window.__BS = {igrat};
 /* Появление при листании — одна система на весь сайт (слово владельца 08.12 09:06: грамотно, тормозят, входят слева и справа).
    Приёмы топовых сайтов: движение привязано к листанию, а не к таймеру — палец ведёт блок, листнул назад — блок уходит обратно;
    поверх — инерция: блок догоняет палец и мягко тормозит. Блоки входят «змейкой»: слева, справа, слева, финал — из глубины.
-   Заголовки проявляются сверху вниз, строка за строкой, из размытия в резкость. Внутри блока всё идёт ступеньками.
-   Плитки: левый ряд слева, правый справа. Крупные карточки без размытия (на телефоне это тяжело), мелкое — с размытием.
+   Заголовки проявляются сверху вниз, строка за строкой (без размытия: в Safari оно давало розовую полоску у текста и тормозило, 08.12). Внутри блока всё идёт ступеньками.
+   Плитки: левый ряд слева, правый справа. Блок полностью виден, когда его верх поднялся на четверть экрана (--poy-zona .25, слово владельца 08.12).
    В конце любого входа элемент стоит ровно на своём месте: раскладка и отступы не меняются.
    «на прибыль.» загорается, когда заголовок призыва проявился; по кнопке «Занять место» один раз проходит блик.
    Ручки — --poy-* в :root (подбираются в образце). «Уменьшить движение» в телефоне — всё стоит на месте. */
-:root{--poy-dx:64px;--poy-dy:48px;--poy-ugol:2deg;--poy-blur:10px;--poy-zona:.45;--poy-inerc:.12;--poy-shag:.06;--poy-glub:.86;--poy-blik:1.4s}
+:root{--poy-dx:64px;--poy-dy:48px;--poy-ugol:2deg;--poy-zona:.25;--poy-inerc:.12;--poy-shag:.06;--poy-glub:.86;--poy-blik:1.4s}
 html.js-poy body{overflow-x:clip}
 .js-poy .poy-z{-webkit-mask-image:linear-gradient(180deg,#000 var(--poy-m,100%),transparent calc(var(--poy-m,100%) + 45%));mask-image:linear-gradient(180deg,#000 var(--poy-m,100%),transparent calc(var(--poy-m,100%) + 45%))}
 /* «на прибыль.» загорается, когда заголовок проявился */
@@ -850,7 +863,7 @@ html.js-poy body{overflow-x:clip}
   const shag = (t) => {
     kadr = 0; const dt = t0 ? Math.min(64, t - t0) : 16.7; t0 = t;
     const cs = getComputedStyle(kor), vh = innerHeight, sy = scrollY, niz = sy + vh >= kor.scrollHeight - 2;
-    const dx = chislo(cs, '--poy-dx'), dy = chislo(cs, '--poy-dy'), ug = chislo(cs, '--poy-ugol'), bl = chislo(cs, '--poy-blur'),
+    const dx = chislo(cs, '--poy-dx'), dy = chislo(cs, '--poy-dy'), ug = chislo(cs, '--poy-ugol'),
       zona = Math.max(.05, chislo(cs, '--poy-zona')), inerc = Math.min(1, Math.max(.01, chislo(cs, '--poy-inerc'))), st = chislo(cs, '--poy-shag'), gl = chislo(cs, '--poy-glub');
     const kf = 1 - Math.pow(1 - inerc, dt / 16.7); let esche = false;
     ely.forEach((x) => {
@@ -858,11 +871,11 @@ html.js-poy body{overflow-x:clip}
       let cel = Math.min(1, Math.max(0, (vh - verh) / (vh * zona))); if (niz && x.y < sy + vh) cel = 1;
       x.s += (cel - x.s) * kf; if (Math.abs(cel - x.s) < .001) x.s = cel; else esche = true;
       const e = 1 - Math.pow(1 - x.s, 3), o = 1 - e, st_ = x.e.style;
-      if (x.s >= 1) { if (!x.gotov) { st_.transform = st_.opacity = st_.filter = ''; st_.removeProperty('--poy-m'); x.gotov = true; } }
+      if (x.s >= 1) { if (!x.gotov) { st_.transform = st_.opacity = ''; st_.removeProperty('--poy-m'); x.gotov = true; } }
       else { x.gotov = false;
         const tr = x.v === 'l' ? `translateX(${-o * dx}px) rotate(${-o * ug}deg)` : x.v === 'r' ? `translateX(${o * dx}px) rotate(${o * ug}deg)`
           : x.v === 'g' ? `translateY(${o * dy * 1.5}px) scale(${gl + (1 - gl) * e})` : `translateY(${o * dy * (x.v === 'z' ? .4 : .6)}px)`;
-        st_.transform = tr; st_.opacity = x.k ? Math.min(1, e * 1.6) : e; st_.filter = x.k ? '' : `blur(${o * bl}px)`;
+        st_.transform = tr; st_.opacity = x.k ? Math.min(1, e * 1.6) : e;
         if (x.v === 'z') st_.setProperty('--poy-m', (-45 + 145 * e) + '%'); }
       if (x.s > .97) x.e.classList.add('vidno');
     });

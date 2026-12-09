@@ -7,7 +7,7 @@
 // Резкость и ровные края — как в прошлых анимациях сайта: слой наклона каждый кадр встаёт на место заново и рисуется во всю
 // резкость, у корпуса и картинок — прозрачная обводка (края без лесенки), без наклона — без 3D-слоя вовсе.
 // Ручки — переменные --zl-* в :root сайта (подбираются в образце). Кадр 1080 × (1080·--zl-kadr/100) зависит только от секунды t;
-// видна верхняя часть кадра высотой --zl-vys (низ обрезан).
+// видна верхняя часть кадра высотой --zl-vys; сверху её закрывает плашка с текстом — камера держит середину в открытой части.
 (function () {
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const seg = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : clamp((t - a) / (b - a), 0, 1));
@@ -66,6 +66,7 @@ const STIL = `
 
 function rilsometZaletel(box, baza) {
 	if (!box || box.__zl) return; box.__zl = 1;
+	const blok = box.closest('.zl');
 	if (!document.getElementById('zl-stil')) { const s = document.createElement('style'); s.id = 'zl-stil'; s.textContent = STIL; document.head.appendChild(s); }
 	const img = (n) => `<img src="${baza}s/${n}.jpg" alt="" draggable="false">`;
 	const plitka = (n) => `<div class="zl-in"><div class="zl-f">${img(n)}</div><div class="zl-b">${img(n)}<i></i><span>0 минут</span></div></div>`;
@@ -88,7 +89,7 @@ function rilsometZaletel(box, baza) {
 	const L = {e: let_, in: let_.querySelector('.zl-in'), f: let_.querySelector('.zl-f'), b: let_.querySelector('.zl-b'), sl: let_.querySelector('.zl-b i'), sp: let_.querySelector('.zl-b span'), n: 'a10'};
 
 	// ── ручки ──
-	const R = {};
+	const R = {}, FW = 1080;
 	const chislo = (cs, v, d) => { const x = parseFloat(cs.getPropertyValue(v)); return Number.isFinite(x) ? x : d; };
 	let klR = '';
 	const ruchki = () => { const cs = getComputedStyle(document.documentElement);
@@ -96,15 +97,17 @@ function rilsometZaletel(box, baza) {
 		R.blizko = chislo(cs, '--zl-blizko', 1.45); R.podlet = chislo(cs, '--zl-podlet', 1.6); R.perev = chislo(cs, '--zl-perevorot', 0.45);
 		R.temno = chislo(cs, '--zl-temno', 0.62); R.tekst = chislo(cs, '--zl-tekst0', 66); R.pauza = chislo(cs, '--zl-pauza', 1.4);
 		R.ten = chislo(cs, '--zl-ten', 0.28); R.ryvok = chislo(cs, '--zl-ryvok', 1.6); R.stop = chislo(cs, '--zl-stop', 0.75);
-		R.kadr = chislo(cs, '--zl-kadr', 150); R.vys = chislo(cs, '--zl-vys', 128); R.sdvig = chislo(cs, '--zl-sdvig', 0); R.ostanovok = Math.round(clamp(chislo(cs, '--zl-ostanovok', 4), 2, 6));
+		R.vys = chislo(cs, '--zl-vys', 165); R.kadr = Math.max(chislo(cs, '--zl-kadr', 150), R.vys);
+		// сколько сверху закрывает плашка с текстом (в точках кадра) — середина ленты и подлёт держатся в открытой части
+		const pl = blok && blok.querySelector('.zl-pl'), bb = box.getBoundingClientRect();
+		R.zakr = pl && bb.width ? Math.round(Math.max(0, pl.getBoundingClientRect().bottom - bb.top) * FW / bb.width) : 0; R.sdvig = chislo(cs, '--zl-sdvig', 0); R.ostanovok = Math.round(clamp(chislo(cs, '--zl-ostanovok', 4), 2, 6));
 		const kl = JSON.stringify(R); if (kl !== klR) { klR = kl; plan = sostavit(); [...C, L].forEach((c) => { c.sl.style.opacity = R.temno; c.sp.style.fontSize = R.tekst + 'px'; }); } };
 
 	// ── камера: точка экрана (x, y) — в середине кадра, масштаб s, наклон rx/ry/rz ──
-	const FW = 1080;
 	const s0 = () => R.shir / SW;
 	const kam = (x, y, z, rx, ry, rz) => ({x, y, s: s0() * z, rx: rx * R.naklon, ry: ry * R.naklon, rz: rz * R.naklon});
-	// kamV — точка экрана (x, y) встаёт в середину видимой части кадра (кадр обрезан снизу: видно --zl-vys из --zl-kadr)
-	const kamV = (x, y, z, rx, ry, rz) => { const sz = s0() * z, d = (FW * R.vys / 100 / 2 - FW * R.kadr / 100 / 2 - R.sdvig) / sz;
+	// kamV — точка экрана (x, y) встаёт в середину открытой части кадра: ниже плашки с текстом и выше обреза (видно --zl-vys из --zl-kadr)
+	const kamV = (x, y, z, rx, ry, rz) => { const sz = s0() * z, d = ((R.zakr + FW * R.vys / 100) / 2 - FW * R.kadr / 100 / 2 - R.sdvig) / sz;
 		return {x, y: y - d, s: sz, rx: rx * R.naklon, ry: ry * R.naklon, rz: rz * R.naklon}; };
 	const mixK = (a, b, k) => ({x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: a.s * Math.pow(b.s / a.s, k), rx: lerp(a.rx, b.rx, k), ry: lerp(a.ry, b.ry, k), rz: lerp(a.rz, b.rz, k)});
 	const poDorozhke = (dor, t) => { if (t <= dor[0][0]) return dor[0][1];

@@ -371,6 +371,29 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <script>{ try { rilsometZaletelTekst(document.getElementById('zl-zag')); rilsometZaletel(document.getElementById('zl-an'), 'demo-zl/'); } catch (e) { console.error(e); } }</script>
 
 <style>
+/* «Себестоимость одного Reels ≈ 20р» (слово владельца 09.12 16:29): маленький бежевый блок сразу после «Reels не залетел?» —
+   одна строка чёрным; не влезает — шрифт сам чуть уменьшается, строка не ломается. Тексты — sait/teksty/sebestoimost.md.
+   Ручки — --sb-* (подбираются в образце). */
+:root{--sb-verh:0px;--sb-niz:56px;--sb-pole:15px;--sb-k-pole:20px;--sb-k-bok:18px;--sb-radius:22px;--sb-fon:#F6EEDC;--sb-cvet:#1D1D1F;--sb-cvet-cifra:#1D1D1F;--sb-shrift:18px;--sb-ves:500}
+.sb{max-width:680px;margin:var(--sb-verh) auto 0;padding:0 var(--sb-pole) var(--sb-niz)}
+.sb-k{padding:var(--sb-k-pole) var(--sb-k-bok);border-radius:var(--sb-radius);background:var(--sb-fon);text-align:center}
+.sb p{margin:0;white-space:nowrap;font-size:var(--sb-shrift);font-weight:var(--sb-ves);line-height:1.2;letter-spacing:-.02em;color:var(--sb-cvet)}
+.sb p b{font-weight:inherit;color:var(--sb-cvet-cifra)}
+</style>
+<section class="sb" id="sebest" aria-label="Себестоимость одного Reels">
+<div class="sb-k"><p id="sb-tekst">Себестоимость одного Reels <b>≈&nbsp;20р</b></p></div>
+</section>
+<script>
+// строка себестоимости всегда в одну строку: не влезает в карточку — шрифт сам чуть уменьшается
+{ const e = document.getElementById('sb-tekst'); let idet = false;
+  const vlez = () => { if (idet) return; idet = true; e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth;
+    if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw * .98) + 'px'; idet = false; };
+  addEventListener('resize', vlez); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
+  new MutationObserver(() => requestAnimationFrame(vlez)).observe(e, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(() => requestAnimationFrame(vlez)).observe(document.documentElement, {attributes: true, attributeFilter: ['style']}); vlez(); }
+</script>
+
+<style>
 /* Блок 2 «Сколько ты теряешь на монтаже» — один блок вместо двух (слово владельца 07.12 16:58): таблица «Было → Стало» с цифрами
    самого человека, итог экономии и ползунки. Строки появляются по очереди: «было» зачёркивается, «стало» проявляется; ползунки меняют
    цифры прямо в строках и в итоге. Тексты — sait/teksty/blok2-bylo-stalo.md, цифры по умолчанию — smysly/fakty.json.
@@ -1053,7 +1076,7 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
    текст лежит так же, как на телефоне. Убрать, когда будет сделана компьютерная версия. */
 @media (min-width:600px){
   .nav{max-width:430px;margin:0 auto}
-  .hero,.kr,.sv,.zl,.vs,.nz,.fin,.qa{max-width:430px}
+  .hero,.kr,.sv,.zl,.sb,.vs,.nz,.fin,.qa{max-width:430px}
   .br{max-width:430px}
   .pv{max-width:430px}
   .hero h1{font-size:calc((430px - 2 * var(--pole-ofer))/12.1)} /* как на телефоне шириной 430 */

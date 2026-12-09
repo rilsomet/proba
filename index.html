@@ -591,6 +591,7 @@ window.__BS = {igrat};
 .fin-k{padding:var(--fb-k-pole) 22px;border-radius:var(--fb-radius);background:#fff;color:var(--ink);text-align:center;box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06)}
 .fin h2{margin:0;font-weight:500;font-size:var(--fb-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
 .fin h2 span,.fin h2 small{display:block}
+.fin h2.fz-a{white-space:nowrap;text-wrap:nowrap}
 /* три раскладки заголовка — класс у .fin: r-a (лесенка), r-b (тихий ввод + крупный вывод), r-c (крупная боль + тихий вывод) */
 .fin h2.fz-b,.fin h2.fz-c{display:none}
 .fin.r-b h2.fz-a,.fin.r-c h2.fz-a{display:none}.fin.r-b h2.fz-b,.fin.r-c h2.fz-c{display:block}
@@ -719,7 +720,16 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
 </style>
 <section class="fin v-sin r-a" id="bron" aria-labelledby="fin-zag">
 <div class="fin-k">
-<h2 id="fin-zag" class="fz-a"><span class="tiho">Хватит сливать<br>время и&nbsp;деньги в<br>то, что не&nbsp;влияет <span class="yark">на&nbsp;прибыль.</span></span></h2>
+<h2 id="fin-zag" class="fz-a"><span class="tiho">Хватит сливать<br>время и&nbsp;деньги в&nbsp;то,<br>что не&nbsp;даёт<br><span class="yark">прибыль.</span></span></h2>
+<script>
+// заголовок призыва (слово владельца 09.12 16:20): строки — ровно там, где поставлен перенос; если самая длинная строка не
+// влезает в карточку, шрифт заголовка сам чуть уменьшается (сам по себе браузер ломал бы её ещё раз)
+{ const h = document.getElementById('fin-zag'); let idet = false;
+  const vlez = () => { if (idet) return; idet = true; h.style.fontSize = ''; const w = h.clientWidth, sw = h.scrollWidth;
+    if (w && sw > w) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * w / sw * .98) + 'px'; idet = false; };
+  addEventListener('resize', vlez); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
+  new MutationObserver(() => requestAnimationFrame(vlez)).observe(h, {childList: true, subtree: true, characterData: true}); vlez(); }
+</script>
 <h2 class="fz-b" aria-hidden="true"><small>забудь про монтаж</small><span>займись<br>прибылью</span></h2>
 <h2 class="fz-c" aria-hidden="true"><span>забудь про монтаж</span><small>займись прибылью</small></h2>
 <p>всего 100&nbsp;мест по&nbsp;спец условиям</p>

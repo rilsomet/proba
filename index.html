@@ -399,7 +399,8 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   const ekran = () => zond.offsetHeight || innerHeight;
   // лента вбок: где браузер умеет «анимацию от листания» (Safari 26+, Chrome), движение ведёт сам браузер — ровно в обе стороны,
   // без кадров скрипта; иначе — скрипт на каждом кадре листания
-  const CSSL = !!(window.CSS && CSS.supports('animation-timeline: scroll()'));
+  // ?dvig=skript в адресе — принудительно путь скрипта (сравнить оба пути на своём телефоне)
+  const CSSL = !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search);
   let leKf = null;
   // лента идёт ровно за пальцем: на сколько точек сдвинул палец — на столько же точек едет лента (при скорости 1), без разгона
   // и торможения; на средних карточках — короткая остановка (лента стоит, пока палец проходит leDw точек)

@@ -359,6 +359,10 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
    покажется последняя карточка, — потом сайт листается дальше. Положение ленты считает скрипт (translateX у .dk-pin). */
 .dk.dk-js.an-lenta .dk-pin{display:flex;align-items:stretch;gap:var(--dk-le-zazor);margin:0 calc(-1 * var(--dk-pole));padding:12px calc(var(--dk-pole) + var(--dk-le-kraj));will-change:transform}
 .dk.dk-js.an-lenta .dk-k{flex:0 0 100%;margin:0;will-change:transform}
+/* iPhone и Safari: лента едет шагами — листание только выбирает карточку, сам переезд плавно рисует браузер (переход transform),
+   поэтому движение всегда ровное, даже когда телефон листает быстрее, чем успевает скрипт */
+:root{--dk-le-sek:.6s}
+.dk-pin.le-shagi,.dk-pin.le-shagi .dk-k{transition:transform var(--dk-le-sek) cubic-bezier(.22,.8,.2,1)}
 .dk-tochki{display:none;justify-content:center;gap:2px;margin-top:4px}
 .dk.dk-js.an-lenta .dk-tochki{display:flex}
 .dk-tochki button{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
@@ -391,7 +395,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   // строки — как поставлены: не влезает самая длинная — шрифт карточки чуть уменьшается (docs/sait-pravila.md, разд. 2)
   const vlez = () => F.forEach((e) => { e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth; if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw) + 'px'; });
   const vysota = () => { s.style.removeProperty('--dk-vys'); let m = 0; K.forEach((k) => { m = Math.max(m, k.offsetHeight); }); s.style.setProperty('--dk-vys', m + 'px'); return m; };
-  let r0 = null, akt = 0, sygrano = false, tm = 0, lePut = 0, leShag = 0, leTop = 0, lePinW = 0, leC = [], leSk = 1, leDw = 0, leA = 0, leUg = 3, leMash = .92, leBest = -1;
+  let r0 = null, akt = 0, sygrano = false, tm = 0, lePut = 0, leShag = 0, leTop = 0, lePinW = 0, leC = [], leSk = 1, leDw = 0, leA = 0, leUg = 3, leMash = .92, leBest = -1, leIdx = -1;
   // высота экрана без панелей браузера (100svh): не меняется, когда Safari прячет и показывает свои панели при листании —
   // блок не прыгает на первом смахивании; если браузер не знает svh — обычная высота окна
   const zond = document.createElement('div'); zond.setAttribute('aria-hidden', 'true');
@@ -415,7 +419,9 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
     const a = leA, b = a + lePut; leVse().forEach((e) => { e.style.animationRange = `${a.toFixed(1)}px ${b.toFixed(1)}px`; }); };
   // кадр ленты на пути скрипта: только чтение scrollY и запись transform — без замеров страницы, чтобы телефон успевал каждый кадр
   const leKadr = () => { const p = lePut > 0 ? cl((scrollY - leA) / lePut, 0, 1) : 0, x = lePoz(p);
-    if (!CSSL) { pin.style.transform = `translate3d(${-x}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, x, leUg, leMash); }
+    if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
+      if (leIdx < 0 || Math.abs(f - leIdx) > .55) { leIdx = cl(Math.round(f), 0, N - 1); const xx = leIdx * leShag;
+        pin.style.transform = `translate3d(${-xx}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, xx, leUg, leMash); } }
     const best = Math.round(x / leShag); if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
   const leKadry = () => { if (!CSSL) return; const ug = v('--dk-le-ugol', 3), mash = v('--dk-le-mash', .92), n = 24;
     let kp = '@keyframes dkLePin{'; const kk = K.map((_, i) => `@keyframes dkLeK${i}{`);
@@ -431,7 +437,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   const h2blok = () => h2.offsetHeight + parseFloat(getComputedStyle(h2).marginBottom || 0);
   const sbros = () => { K.forEach((k) => { k.style.transform = ''; k.style.opacity = ''; k.style.zIndex = ''; k.style.transition = ''; k.style.removeProperty('--t'); });
     sc.style.height = ''; lip.style.height = ''; lip.style.top = ''; pin.style.height = ''; pin.style.transform = ''; clearInterval(tm);
-    leVse().forEach((e) => { e.style.animation = ''; e.style.animationTimeline = ''; e.style.animationRange = ''; }); };
+    leVse().forEach((e) => { e.style.animation = ''; e.style.animationTimeline = ''; e.style.animationRange = ''; }); pin.classList.remove('le-shagi'); leIdx = -1; };
   const kuchka = () => { const t0 = K[0].offsetTop; K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i);
     k.style.transform = `translateY(${t0 - k.offsetTop}px) rotate(${(i % 2 ? 1 : -1) * i * 2}deg)`; }); };
   const razlozhit = () => { const sek = v('--dk-ra-sek', .9), shag = v('--dk-ra-shag', .12), ug = v('--dk-ra-ugol', 1.5); void pin.offsetWidth;
@@ -459,7 +465,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
       lePut = (N - 1) * leShag * leSk + (N - 2) * leDw;
       leTop = Math.max(56, (ekran() - vl) / 2); lip.style.top = leTop + 'px'; sc.style.height = (vl + lePut) + 'px';
       // места карточек считаем один раз здесь, а не на каждом кадре листания
-      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1;
+      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL);
       leA = sc.getBoundingClientRect().top + scrollY - leTop; leKadry(); }
     else if (r === 'an-veer') pin.style.height = (m + (N - 1) * v('--dk-ve-sdvig', 64)) + 'px';
     else if (r === 'an-raskl') { if (sygrano) K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i); k.style.transform = `rotate(${(i % 2 ? 1 : -1) * v('--dk-ra-ugol', 1.5)}deg)`; }); else kuchka(); }

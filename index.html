@@ -22,7 +22,7 @@
 :root{--fon:#F5F5F7;--ink:#1D1D1F;--seryy:#6E6E73;--tihiy:#86868B;--zel:#30B15B;
  --sin:#2F5FD6;--sin-verh:#5585F2;--sin-niz:#2C59D2;--sin-zhat:#244BB0}
 /* ручки первого экрана — одним местом; значения подобрал владелец в образце (07.12 13:39), записаны в brend/baza.md */
-:root{--pole:15px;--pole-ofer:37px;--verh:127px;--h1-pod:15px;--pod-scena:62px;--scena-pole:20px;--scena-radius:28px;
+:root{--pole:15px;--pole-ofer:37px;--verh:127px;--h1-pod:15px;--pod-scena:11px;--pod-cep:41px;--cep-shrift:15px;--pole-cep:20px;--scena-pole:20px;--scena-radius:28px;
  --po-vys:6px;--po-pole:20px;--po-niz:22px;--po-radius:3px;--po-fon:.12;--po-prozr:1;--po-shrift:14px;--po-zazor:10px;--po-plashka:.5;--po-plashka-pole:12px;
  --plashka:2;--kursor:1.4;--pl-ton:.14;--scena-plitki:20px;--plitki-zazor:8px;--plitki-knopka:34px;--pl-vys:72px;
  --knopka-shrift:17px;--knopka-vys:48px;
@@ -77,7 +77,7 @@ body.sh-polosa .nav-pol{display:block}
 </style>
 <div class="nav-pol">Программа для Mac <span>· не курс</span></div>
 <header class="nav">
-<a class="znak" href="#verh"><span class="zn-t"><span>Рилсомёт <span class="zn-mac">для Mac</span></span><span class="zn-pod">программа для macOS</span></span><span class="zn-metka">macOS</span></a>
+<a class="znak" href="#verh"><span class="zn-t"><span>Рилсомёт в Claude<span class="zn-mac">для Mac</span></span><span class="zn-pod">программа для macOS</span></span><span class="zn-metka">macOS</span></a>
 <a class="mini" href="#bron">Занять место</a>
 </header>
 
@@ -87,6 +87,9 @@ body.sh-polosa .nav-pol{display:block}
 .hero h1{margin:0 calc(var(--pole-ofer) - var(--pole));white-space:nowrap;font-weight:500;font-size:clamp(20px,calc((100vw - 2 * var(--pole-ofer))/12.1),36px);line-height:1.08;letter-spacing:-.05em}
 .hero h1 .tiho{color:var(--tihiy)}
 .pod .vmeste{white-space:nowrap}
+/* цепочка под подзаголовком (слово владельца 09.12): одна строка сама ужимается, чтобы не вылезти за край */
+.cepochka{text-wrap:balance;margin:var(--pod-cep) calc(var(--pole-cep) - var(--pole)) 0;font-size:var(--cep-shrift);line-height:1.35;color:var(--seryy)}
+.cepochka.c-odna{white-space:nowrap;font-size:min(var(--cep-shrift),calc((100vw - 2 * var(--pole-cep)) / 30))}
 .pod{text-wrap:balance;margin:var(--h1-pod) calc(var(--pole-pod) - var(--pole)) 0;font-size:var(--pod-shrift);line-height:1.35;color:var(--seryy)}
 /* «0 минут» в подзаголовке — главный смысл; вариант задаёт класс у .pod */
 .nol{position:relative;display:inline-block;white-space:nowrap;color:var(--ink);font-weight:500;z-index:0}
@@ -154,7 +157,8 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 </style>
 <main class="hero" id="verh">
 <h1 id="ofer"><span class="tiho">Забудь про монтаж</span><br>Займись <span class="pribyl">прибылью</span></h1>
-<p class="pod v1">Рилсомёт смонтирует<br>до 20 Reels в&nbsp;день в&nbsp;твоём стиле без твоего участия <span class="vmeste">за&nbsp;<span class="nol" id="nol">0&nbsp;минут</span></span></p>
+<p class="pod v1">Claude смонтирует до 20 Reels за&nbsp;ночь в&nbsp;твоём стиле <br><span class="vmeste">за&nbsp;<span class="nol" id="nol">0&nbsp;минут</span></span></p>
+<p class="cepochka c-odna">Больше Reels → трафика → прибыли</p>
 <div class="scena-o pr-sprava pf-sin pd-tem pt-chern pp-net" id="scena-o"><div class="scena" id="scena" role="img" aria-label="Ночью Claude сам забирает видео из галереи телефона, режет паузы, ставит субтитры, анимации и музыку и к утру возвращает готовый Reels в галерею. Твоё время — 0 минут"></div><div class="polosa" id="polosa" aria-hidden="true"></div></div>
 <div class="fakty chern">
 <div class="fakt"><b>0 мин</b><span>на монтаж</span></div>

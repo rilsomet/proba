@@ -331,7 +331,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <h2 id="sv-zag">А что по стилю?</h2>
 <p>Бери готовый или создай свой<br>прямо через чат в&nbsp;Claude<br><br></p>
 <div class="sv-an" id="stil-an" role="img" aria-label="В окне правки курсор Claude открывает вкладку «Сцены» и большое окно библиотеки: нажимает на карточки — анимации играют, листает дальше, перебирает варианты и копирует один. Потом в чате Claude печатают просьбу сделать новую анимацию, задачник проходит шаги, и после обновления окна новая сцена «Удаляю приложение» уже в «Сценах»."></div>
-<button type="button" class="kn" data-bron>Занять место</button>
+<button type="button" class="kn" data-bron>Хочу себе</button>
 </section>
 <script src="demo-stil/stil.js"></script>
 <script>{ try { rilsometStil(document.getElementById('stil-an'), 'demo-stil/', 'demo/rolik.mp4'); } catch (e) { console.error(e); } }</script>
@@ -589,6 +589,9 @@ window.__BS = {igrat};
 .nz-p svg{width:var(--n-znachok);height:var(--n-znachok);margin-bottom:var(--n-zn-sl);color:var(--n-zn-cvet);fill:none;stroke:currentColor;stroke-width:var(--n-zn-tolsh);stroke-linecap:round;stroke-linejoin:round}
 .nz-p svg .z{fill:currentColor;stroke:none}
 .nz-p b{font-weight:500;font-size:var(--n-slovo);line-height:1.1;letter-spacing:-.03em}
+/* строка под значками (слово владельца 09.12 17:08): как всё начнётся после оплаты. Ручки — --n-tx-* */
+:root{--n-tx-otst:18px;--n-tx:15px;--n-tx-cvet:#6B5A48}
+.nz-tx{margin:var(--n-tx-otst) auto 0;max-width:30em;font-size:var(--n-tx);line-height:1.35;color:var(--n-tx-cvet);text-wrap:balance}
 .nz.v-belye .nz-p{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06)}
 .nz.v-belye .nz-p::after{display:none}
 .nz.v-belye .nz-p svg{color:var(--sin)}
@@ -604,6 +607,7 @@ window.__BS = {igrat};
 <div class="nz-p"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.6 26h15.2a6.9 6.9 0 0 0 1-13.73A9.6 9.6 0 0 0 7.5 13.4 6.35 6.35 0 0 0 8.6 26z"/></svg><b>iCloud</b></div>
 <div class="nz-p"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5c.95 5.9 4.6 9.55 11.5 11.5-6.9 1.95-10.55 5.6-11.5 11.5-.95-5.9-4.6-9.55-11.5-11.5 6.9-1.95 10.55-5.6 11.5-11.5z"/></svg><b>Claude</b></div>
 </div>
+<p class="nz-tx">Claude сам всё установит за&nbsp;10&nbsp;минут.<br>Тебе останется только снимать и&nbsp;выкладывать.</p>
 </section>
 
 <style>

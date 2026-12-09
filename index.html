@@ -233,6 +233,10 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .kr-sp li{padding:var(--kr-str-pole) 0;font-size:var(--kr-str);line-height:1.3;letter-spacing:-.01em;color:var(--kr-seryy);transition:color .3s ease}
 .kr-sp li small{display:block;margin-top:2px;font-size:var(--kr-pod);line-height:1.3;color:var(--kr-seryy);opacity:.85}
 .kr-sp li.seychas{color:var(--kr-tekst)}
+/* последний шаг — итог «Твоего участия — 0 минут» (слово владельца 10.12 07:13): «0 минут» — акцентом сайта, когда шаг загорелся */
+:root{--kr-nol-cvet:#2F5FD6;--kr-nol-ves:500}
+.kr-sp li.kr-nol b{font-weight:var(--kr-nol-ves);transition:color .3s ease}
+.kr-sp li.kr-nol.seychas b{color:var(--kr-nol-cvet)}
 .kr-bp{margin:var(--kr-bp-otst) 0 0;padding:16px 18px;border-radius:var(--kr-bp-radius);background:var(--kr-bp-fon);font-size:var(--kr-bp-shrift);line-height:1.35;color:#fff}
 .kr-bp b{font-weight:500}
 /* плашка «0 ручных правок» появляется, когда задачник дошёл до последнего шага (слово владельца 08.12 11:06) */
@@ -279,6 +283,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <li>И в конце музыку и&nbsp;звуки</li>
 <li>Reels готов</li>
 <li>Положил обратно в&nbsp;галерею</li>
+<li class="kr-nol">Твоего участия&nbsp;— <b>0&nbsp;минут</b></li>
 </ol>
 </div>
 </div>

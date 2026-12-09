@@ -47,7 +47,8 @@ const STIL = `
 .zl-panel{position:absolute;left:${PANEL.x}px;top:${PANEL.y}px;width:${PANEL.w}px;height:${PANEL.h}px;border-radius:${PANEL.h / 2}px;overflow:hidden;z-index:3;
  background:rgba(255,255,255,.86);box-shadow:0 10px 36px rgba(0,0,0,.16)}
 .zl-panel img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.zl-lenta{position:absolute;left:0;top:0;width:${SW}px;height:${RYADOV * RYAD}px;background:#fff}
+/* щели между плитками — тёмные всегда (как тёмная тема Инстаграма): за плиткой в перевороте ничего белого не мелькает */
+.zl-lenta{position:absolute;left:0;top:0;width:${SW}px;height:${RYADOV * RYAD}px;background:#0c0c0c}
 .zl-c{position:absolute;width:${TW}px;height:${TH}px}
 .zl-c.kray .zl-f img,.zl-c.kray .zl-b img{width:100%;height:100%;object-fit:cover}
 .zl-yama{position:absolute;inset:0;background:transparent;visibility:hidden}
@@ -152,7 +153,7 @@ function rilsometZaletel(box, baza) {
 		}
 		const vse = t, nazad = vse + R.pauza;
 		dor.push([vse, KK], [nazad, kam(SW / 2, SH / 2, 1.01, 3, 5, 0.6)], [nazad + 0.8, KB]);
-		return {Ys, rvy, start, vzlety, dor, vse, nazad, dlina: nazad + 0.85, pervyy: Math.min(...Object.values(start))}; };
+		return {Ys, rvy, start, vzlety, dor, vse, nazad, dlina: nazad + 0.85}; };
 
 	// ── плитка: угол переворота g (0…180); поворот плоский — ширина по косинусу угла, лёгкий перекос даёт глубину ──
 	const perevorot = (c, g, m = 1) => { const r = g * Math.PI / 180;
@@ -160,8 +161,10 @@ function rilsometZaletel(box, baza) {
 		const zad = g >= 90; c.f.style.visibility = zad ? 'hidden' : 'visible'; c.b.style.visibility = zad ? 'visible' : 'hidden'; };
 	const yacheyka = (c, g, skryta, m = 1) => { const kl = g + '|' + m; if (c.g !== kl) { perevorot(c, g, m); c.g = kl; }
 		if (c.skr !== skryta) { c.in.style.opacity = skryta ? 0 : 1; c.y.style.visibility = skryta ? 'visible' : 'hidden'; c.skr = skryta; } };
+	// летящая плитка: фото подставляется заранее — для ближайшего подлёта, пока плитка ещё лежит в ленте (без пустого кадра на взлёте)
+	const zaranee = (c) => { if (c && L.n !== c.n) { L.n = c.n; L.in.querySelectorAll('img').forEach((im) => { im.src = `${baza}s/${c.n}.jpg`; }); } };
 	const vzlet = (c, g, k, tx, ty, rz, sdvig) => {
-		if (L.n !== c.n) { L.n = c.n; L.in.querySelectorAll('img').forEach((im) => { im.src = `${baza}s/${c.n}.jpg`; }); /* только сама плитка, тень не трогаем */ }
+		zaranee(c);
 		// экран телефона начинается в точке 0 слоя камеры (корпус — вокруг него), поэтому летящая плитка стоит ровно поверх своей ячейки
 		const x = c.x0, y = c.y0 + sdvig, cx = x + TW / 2, cy = y + TH / 2;
 		const dx = (tx - cx) * k * 0.42, dy = (ty - cy) * k * 0.42, m = 1 + (R.podlet - 1) * k;
@@ -182,9 +185,7 @@ function rilsometZaletel(box, baza) {
 		const nazad = seg(t, P.nazad, P.nazad + 0.75); if (nazad > 0) Y = lerp(P.Ys[P.Ys.length - 1], P.Ys[0], eio(nazad));
 		const sdvig = SHAPKA - Y;
 		lentaEl.style.transform = `translateY(${q(sdvig)}px)`;
-		// щели ленты: белые, как в приложении; с первым переворотом темнеют под цвет оборотов, на обратном ходе — снова белые
-		const t1 = P.pervyy, kz = eio(seg(t, t1 - 0.05, t1 + 0.3)) * (1 - eio(seg(nazad, 0, 0.6))), cz = Math.round(255 + (12 - 255) * kz);
-		lentaEl.style.backgroundColor = `rgb(${cz},${cz},${cz})`;
+
 		let K = poDorozhke(P.dor, t);
 		if (tolchok) K = {...K, rx: K.rx + 3.5 * tolchok * R.naklon, rz: K.rz - 0.8 * tolchok * R.naklon};
 		// плитки: угол — по плану; обратный ход — все встают лицом
@@ -192,6 +193,7 @@ function rilsometZaletel(box, baza) {
 			if (nazad > 0) g = Math.min(g, 180 * (1 - eio(seg(nazad, 0, 0.55)))); return g; };
 		// перевороты закончились (волна целиком) — один раз перерисовать во всю резкость
 		const starty = Object.values(P.start), gotovo = starty.filter((a) => t >= a + R.perev).length, idut = starty.some((a) => t >= a && t < a + R.perev);
+		zaranee((P.vzlety.find((v) => t < v.a + PODLET.posadka[1]) || P.vzlety[0]).c);
 		let letit = null;
 		P.vzlety.forEach((v) => { const u = t - v.a; const k = eio(seg(u, 0, PODLET.vzlet)) * (1 - eio(seg(u, PODLET.posadka[0], PODLET.posadka[1])));
 			if (k > 0.0005) letit = {v, k}; });

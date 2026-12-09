@@ -20,7 +20,7 @@ const q = (v) => Math.round(v * 1000) / 1000 || 0;
 // ── экран телефона в точках снимка (снимки 1206 × 2622) ──
 const SW = 1206, SH = 2622, SHAPKA = 468, PANEL = {x: 66, y: 2374, w: 1074, h: 184};
 const KOL = [0, 403, 806], TW = 400, TH = 711, RYAD = 714;
-const KORP = 34, R_EKR = 168;
+const KORP = 34, R_EKR = 168, ZAHOD = 8;
 const VIDNO_C = (SHAPKA + PANEL.y) / 2;                  // середина видимой части ленты (между шапкой и панелью)
 // его ролики по кругу: в любых трёх рядах подряд повторов нет
 const PLITKI = ['b02', 'a10', 'b01', 'b10', 'a11', 'a02', 'b00', 'b11', 'a12', 'b12', 'a01'];
@@ -41,7 +41,7 @@ const STIL = `
 .zl-ten-pl{position:absolute;left:-170px;top:-170px;width:${TW + 340}px;height:${TH + 340}px;max-width:none;display:block;pointer-events:none;transform-origin:50% 50%}
 .zl-tel{position:absolute;left:${-KORP}px;top:${-KORP}px;width:${SW + 2 * KORP}px;height:${SH + 2 * KORP}px;border-radius:${R_EKR + KORP}px;
  background:var(--zl-telo,#1F1B18);outline:1px solid transparent;box-shadow:inset 0 0 0 5px #3a3b40}
-.zl-ekr{position:absolute;left:${KORP}px;top:${KORP}px;width:${SW}px;height:${SH}px;border-radius:${R_EKR}px;overflow:hidden;background:#fff;isolation:isolate;outline:1px solid transparent}
+.zl-ekr{position:absolute;left:${KORP}px;top:${KORP}px;width:${SW}px;height:${SH}px;border-radius:${R_EKR}px;overflow:hidden;background:#0c0c0c;isolation:isolate;outline:1px solid transparent}
 .zl-ostrov{position:absolute;left:${(SW - 354) / 2}px;top:36px;width:354px;height:104px;border-radius:52px;background:#000;z-index:5}
 .zl-shapka{position:absolute;left:0;top:0;width:${SW}px;height:${SHAPKA}px;z-index:3;display:block;outline:1px solid transparent}
 .zl-panel{position:absolute;left:${PANEL.x}px;top:${PANEL.y}px;width:${PANEL.w}px;height:${PANEL.h}px;border-radius:${PANEL.h / 2}px;overflow:hidden;z-index:3;
@@ -49,6 +49,7 @@ const STIL = `
 .zl-panel img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zl-lenta{position:absolute;left:0;top:0;width:${SW}px;height:${RYADOV * RYAD}px;background:#fff}
 .zl-c{position:absolute;width:${TW}px;height:${TH}px}
+.zl-c.kray .zl-f img,.zl-c.kray .zl-b img{width:100%;height:100%;object-fit:cover}
 .zl-yama{position:absolute;inset:0;background:transparent;visibility:hidden}
 .zl-in{position:absolute;inset:0;transform-origin:50% 50%}
 .zl-f,.zl-b{position:absolute;inset:0;overflow:hidden}
@@ -69,7 +70,9 @@ function rilsometZaletel(box, baza) {
 	const plitka = (n) => `<div class="zl-in"><div class="zl-f">${img(n)}</div><div class="zl-b">${img(n)}<i></i><span>0 минут</span></div></div>`;
 	let lenta = '';
 	for (let r = 0; r < RYADOV; r++) for (let c = 0; c < 3; c++) { const n = PLITKI[(r * 3 + c) % PLITKI.length];
-		lenta += `<div class="zl-c" data-n="${n}" style="left:${KOL[c]}px;top:${r * RYAD}px"><div class="zl-yama"></div>${plitka(n)}</div>`; }
+		// крайние плитки заходят под рамку телефона на ZAHOD: их край не ложится на границу экрана — без светлого ободка
+		const st = c === 0 ? `left:${-ZAHOD}px;width:${TW + ZAHOD}px` : c === 2 ? `left:${KOL[c]}px;width:${TW + ZAHOD}px` : `left:${KOL[c]}px`;
+		lenta += `<div class="zl-c${c !== 1 ? ' kray' : ''}" data-n="${n}" style="${st};top:${r * RYAD}px"><div class="zl-yama"></div>${plitka(n)}</div>`; }
 	box.innerHTML = `<div class="zl-sc"><div class="zl-nakl"><div class="zl-w">`
 		+ `<img class="zl-ten-tel" src="${baza}s/ten-tel.png" alt="" draggable="false"><div class="zl-tel"><div class="zl-ekr"><div class="zl-ostrov"></div><img class="zl-shapka" src="${baza}s/shapka.jpg" alt="" draggable="false">`
 		+ `<div class="zl-lenta">${lenta}</div>`

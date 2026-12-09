@@ -391,7 +391,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   // строки — как поставлены: не влезает самая длинная — шрифт карточки чуть уменьшается (docs/sait-pravila.md, разд. 2)
   const vlez = () => F.forEach((e) => { e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth; if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw) + 'px'; });
   const vysota = () => { s.style.removeProperty('--dk-vys'); let m = 0; K.forEach((k) => { m = Math.max(m, k.offsetHeight); }); s.style.setProperty('--dk-vys', m + 'px'); return m; };
-  let r0 = null, akt = 0, sygrano = false, tm = 0, lePut = 0, leShag = 0, leTop = 0, lePinW = 0, leC = [];
+  let r0 = null, akt = 0, sygrano = false, tm = 0, lePut = 0, leShag = 0, leTop = 0, lePinW = 0, leC = [], leSk = 1, leDw = 0;
   // высота экрана без панелей браузера (100svh): не меняется, когда Safari прячет и показывает свои панели при листании —
   // блок не прыгает на первом смахивании; если браузер не знает svh — обычная высота окна
   const zond = document.createElement('div'); zond.setAttribute('aria-hidden', 'true');
@@ -401,15 +401,21 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   // без кадров скрипта; иначе — скрипт на каждом кадре листания
   const CSSL = !!(window.CSS && CSS.supports('animation-timeline: scroll()'));
   let leKf = null;
-  const lePoz = (p) => { const pauza = cl(v('--dk-le-pauza', .3), 0, .9), D = pauza / (1 - pauza), T = (N - 1) + (N - 2) * D, ease = (g) => .5 * g + .5 * g * g * (3 - 2 * g);
-    let t = p * T; for (let k = 0; k < N - 1; k++) { if (t <= 1) return (k + ease(t)) * leShag; t -= 1; if (k < N - 2) { if (t <= D) return (k + 1) * leShag; t -= D; } } return (N - 1) * leShag; };
+  // лента идёт ровно за пальцем: на сколько точек сдвинул палец — на столько же точек едет лента (при скорости 1), без разгона
+  // и торможения; на средних карточках — короткая остановка (лента стоит, пока палец проходит leDw точек)
+  const lePoz = (p) => { let ost = p * lePut; const m = leSk * leShag;
+    for (let k = 0; k < N - 1; k++) { if (ost <= m) return (k + ost / m) * leShag; ost -= m; if (k < N - 2) { if (ost <= leDw) return (k + 1) * leShag; ost -= leDw; } }
+    return (N - 1) * leShag; };
   const leKarta = (i, x, ug, mash) => { const d = (leC[i] - (lePinW / 2 + x)) / leShag, a = Math.abs(d); return `scale(${(1 - Math.min(a, 1) * (1 - mash)).toFixed(4)}) rotate(${(cl(d, -1, 1) * ug).toFixed(3)}deg)`; };
   const leVse = () => [pin, ...K];
   const leDiap = () => { if (!(CSSL && r0 === 'an-lenta')) return; const a = sc.getBoundingClientRect().top + scrollY - leTop, b = a + (sc.offsetHeight - lip.offsetHeight);
     leVse().forEach((e) => { e.style.animationRange = `${a.toFixed(1)}px ${b.toFixed(1)}px`; }); };
-  const leKadry = () => { if (!CSSL) return; const ug = v('--dk-le-ugol', 3), mash = v('--dk-le-mash', .92), n = 60;
+  const leKadry = () => { if (!CSSL) return; const ug = v('--dk-le-ugol', 3), mash = v('--dk-le-mash', .92), n = 24;
     let kp = '@keyframes dkLePin{'; const kk = K.map((_, i) => `@keyframes dkLeK${i}{`);
-    for (let j = 0; j <= n; j++) { const p = j / n, x = lePoz(p), pr = (p * 100).toFixed(3) + '%';
+    // точки кадров: границы каждого переезда и остановки (остановка — ровно на месте) + частые точки внутри переездов
+    const ps = [0]; let s0 = 0; const m = leSk * leShag;
+    for (let k = 0; k < N - 1; k++) { for (let j = 1; j <= n; j++) ps.push((s0 + m * j / n) / lePut); s0 += m; if (k < N - 2) { s0 += leDw; ps.push(s0 / lePut); } }
+    for (const p0 of ps) { const p = Math.min(1, p0), x = lePoz(p), pr = (p * 100).toFixed(4) + '%';
       kp += `${pr}{transform:translate3d(${(-x).toFixed(2)}px,0,0)}`; K.forEach((k, i) => { kk[i] += `${pr}{transform:${leKarta(i, x, ug, mash)}}`; }); }
     if (!leKf) { leKf = document.createElement('style'); document.head.appendChild(leKf); }
     leKf.textContent = kp + '}' + kk.map((x) => x + '}').join('');
@@ -444,7 +450,8 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   const nastroit = () => { const r = rezhim(); if (r !== r0) { sbros(); r0 = r; akt = 0; sygrano = false; }
     vlez(); const m = vysota();
     if (r === 'an-koloda') { pin.style.height = (m + (N - 1) * v('--dk-ko-sdvig', 12)) + 'px'; lip.style.height = (h2blok() + pin.offsetHeight + (N - 1) * ekran() * v('--dk-ko-put', 70) / 100) + 'px'; }
-    else if (r === 'an-lenta') { lip.style.height = ''; const vl = lip.offsetHeight; leShag = K[0].offsetWidth + v('--dk-le-zazor', 12); lePut = (N - 1) * leShag * v('--dk-le-put', 1);
+    else if (r === 'an-lenta') { lip.style.height = ''; const vl = lip.offsetHeight; leShag = K[0].offsetWidth + v('--dk-le-zazor', 12); leSk = Math.max(.2, v('--dk-le-put', 1)); leDw = cl(v('--dk-le-pauza', .3), 0, 2) * leShag;
+      lePut = (N - 1) * leShag * leSk + (N - 2) * leDw;
       leTop = Math.max(56, (ekran() - vl) / 2); lip.style.top = leTop + 'px'; sc.style.height = (vl + lePut) + 'px';
       // места карточек считаем один раз здесь, а не на каждом кадре листания
       lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leKadry(); }

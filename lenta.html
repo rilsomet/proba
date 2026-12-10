@@ -2,7 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Лента — чистая проверка</title>
-<!-- опыт 10.12: только блок «Это для тебя, если», без остального сайта и его скриптов — чтобы понять, мешает ли ленте остальной код -->
+<!-- опыт 10.12: только блок «Это для тебя, если». Собрано скриптом sait/proverka/lenta-test.py — руками не править -->
+<script>if (/[?&]korobka=1/.test(location.search)) document.documentElement.classList.add('korobka');</script>
 <!-- опыт 10.12 (поиск причины прыжков ленты в Safari), только по ссылке: ?tiho=1 — сайт не реагирует на прятание панелей Safari
      (смена одной высоты экрана); ?metr=1 — счётчик застываний в углу (краснеет, когда кадр дольше 25 мс) -->
 <script>{ window.__TIHO = /[?&]tiho=1/.test(location.search);
@@ -22,8 +23,7 @@
         d.textContent = rezh + '\nхудший кадр за 2 с: ' + Math.round(mx) + ' мс\nзастываний: ' + zast + '\nдвижений панели: ' + pan; }
       requestAnimationFrame(shag); };
     requestAnimationFrame(shag); });
-}</script>
-<style>
+}</script><style>
 /* VOICE: спокойно и точно, как Apple. IDEA: первый экран — сам продукт в работе: настоящая анимация «Claude сам монтирует».
    PICTURE: живая сцена 9:16 из системы монтажа в карточке. COLOUR: #F5F5F7 фон, #1D1D1F текст, два серых; акцент — синий
    из значка «0 мин» (кнопки и главное «0 минут»); зелёная точка — только «работает». TYPE: Stolzl.
@@ -278,6 +278,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .dk.le-verh .dk-scena{position:relative;timeline-scope:--dkLe}
 .dk-metka{display:none}
 .dk.le-verh .dk-metka{display:block;position:absolute;left:0;width:1px;opacity:0;pointer-events:none;view-timeline:--dkLe block}
+.dk-pin.le-sglazh,.dk-pin.le-sglazh .dk-k{transition:transform var(--dk-le-sglazh,150ms) cubic-bezier(.25,.6,.3,1)}
 .dk-tochki{display:none;justify-content:center;gap:2px;margin-top:4px}
 .dk.dk-js.an-lenta .dk-tochki{display:flex}
 .dk-tochki button{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
@@ -685,8 +686,19 @@ html.js-poy body{overflow-x:clip}
 .js-poy .fin .kn.vidno::after{animation:poy-blik var(--poy-blik) cubic-bezier(.45,0,.25,1) .25s 1 both}
 @keyframes poy-blik{to{transform:translateX(120%)}}
 </style>
-<style>.chisto-pustoe{height:110vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#8E8E93;font:17px/1.4 -apple-system,system-ui,sans-serif;padding:0 24px}</style>
+<style>.chisto-pustoe{height:110vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#8E8E93;font:17px/1.4 -apple-system,system-ui,sans-serif;padding:0 24px}
+/* коробка: страница листается внутри своего окна во весь экран — сам документ стоит, Safari не прячет и не показывает панели */
+html.korobka,html.korobka body{height:100%;overflow:hidden;scroll-padding-top:0}
+html.korobka #korobka{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.dogon{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:99998;display:none;align-items:center;gap:12px;background:rgba(0,0,0,.78);color:#fff;border-radius:14px;padding:10px 14px;font:600 14px/1.2 -apple-system,system-ui,sans-serif}
+.dogon input{flex:1;accent-color:#fff}
+</style>
 </head><body>
+<script>{ // в коробке «листание страницы» = листание коробки: лента берёт место оттуда
+  if (document.documentElement.classList.contains('korobka')) { const kb = () => document.getElementById('korobka');
+    Object.defineProperty(window, 'scrollY', {get: () => (kb() || {}).scrollTop || 0, configurable: true});
+    addEventListener('DOMContentLoaded', () => kb().addEventListener('scroll', () => dispatchEvent(new Event('scroll')), {passive: true})); } }</script>
+<div id="korobka">
 <div class="chisto-pustoe">Чистая проверка ленты<br>листай вниз</div>
 <section class="dk dz-c df-c an-lenta cv-raz" id="dk" aria-labelledby="dk-zag">
 <div class="dk-scena"><div class="dk-lip">
@@ -724,10 +736,10 @@ html.js-poy body{overflow-x:clip}
   // там ленту ведёт скрипт; в Chrome и похожих — сам браузер. ?dvig=skript / ?dvig=brauzer в адресе — принудительно один из путей
   const ua = navigator.userAgent, webkit = /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
   // опыт 10.12: ?lenta=palec — лента пальцем вбок; ?lenta=verh — от листания вниз, мерка от верхнего края экрана (без прыжков от панелей Safari)
-  const LV = (location.search.match(/[?&]lenta=(palec|verh)/) || [])[1] || ''; if (LV) s.classList.add('le-' + LV);
+  const LV = (location.search.match(/[?&]lenta=(palec|verh|sglazh)/) || [])[1] || ''; if (LV) s.classList.add('le-' + LV);
   const CSSV = LV === 'verh' && !!(window.CSS && CSS.supports('view-timeline: --a block') && CSS.supports('timeline-scope: --a') && CSS.supports('animation-timeline: --a'));
   const metka = document.createElement('div'); metka.className = 'dk-metka'; metka.setAttribute('aria-hidden', 'true'); sc.appendChild(metka);
-  const CSSL = LV !== 'palec' && (CSSV || !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search) && (!webkit || /[?&]dvig=brauzer/.test(location.search)));
+  const CSSL = LV !== 'palec' && LV !== 'sglazh' && (CSSV || !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search) && (!webkit || /[?&]dvig=brauzer/.test(location.search)));
   let leKf = null;
   // лента идёт ровно за пальцем: на сколько точек сдвинул палец — на столько же точек едет лента (при скорости 1), без разгона
   // и торможения; на средних карточках — короткая остановка (лента стоит, пока палец проходит leDw точек)
@@ -744,7 +756,10 @@ html.js-poy body{overflow-x:clip}
   const lePal = () => { const best = leShag ? cl(Math.round(pin.scrollLeft / leShag), 0, N - 1) : 0;
     if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
   const leKadr = () => { if (LV === 'palec') { lePal(); return; } const p = lePut > 0 ? cl((scrollY - leA) / lePut, 0, 1) : 0, x = lePoz(p);
-    if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
+    // опыт 10.12 (?lenta=sglazh): лента каждый кадр получает своё место, а доезжает до него сама (переход transform — его рисует
+    // телефон отдельно от страницы, поэтому замирание страницы при движении панели Safari не даёт скачка, лента просто доезжает)
+    if (LV === 'sglazh') { pin.style.transform = `translate3d(${(-x).toFixed(2)}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, x, leUg, leMash); }
+    else if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
       if (leIdx < 0 || Math.abs(f - leIdx) > .55) { leIdx = cl(Math.round(f), 0, N - 1); const xx = leIdx * leShag;
         pin.style.transform = `translate3d(${-xx}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, xx, leUg, leMash); } }
     const best = Math.round(x / leShag); if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
@@ -792,7 +807,7 @@ html.js-poy body{overflow-x:clip}
       lePut = (N - 1) * leShag * leSk + (N - 2) * leDw;
       leTop = Math.max(56, (ekran() - vl) / 2); lip.style.top = leTop + 'px'; sc.style.height = (vl + lePut) + 'px';
       // места карточек считаем один раз здесь, а не на каждом кадре листания
-      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL);
+      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL && LV !== 'sglazh'); pin.classList.toggle('le-sglazh', LV === 'sglazh');
       leA = sc.getBoundingClientRect().top + scrollY - leTop; leKadry(); }
     else if (r === 'an-veer') pin.style.height = (m + (N - 1) * v('--dk-ve-sdvig', 64)) + 'px';
     else if (r === 'an-raskl') { if (sygrano) K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i); k.style.transform = `rotate(${(i % 2 ? 1 : -1) * v('--dk-ra-ugol', 1.5)}deg)`; }); else kuchka(); }
@@ -840,4 +855,10 @@ html.js-poy body{overflow-x:clip}
 </script>
 <div class="chisto-pustoe">конец проверки</div>
 <div class="chisto-pustoe"></div>
+</div>
+<div class="dogon" id="dogon"><span id="dogon-t">догоняние 150 мс</span><input type="range" min="0" max="400" step="10" value="150"></div>
+<script>{ if (/[?&]lenta=sglazh/.test(location.search)) { const d = document.getElementById('dogon'), r = d.querySelector('input'), t = document.getElementById('dogon-t');
+  d.style.display = 'flex'; const m = location.search.match(/[?&]ms=(\d+)/); if (m) r.value = m[1];
+  const ust = () => { t.textContent = 'догоняние ' + r.value + ' мс'; document.documentElement.style.setProperty('--dk-le-sglazh', r.value + 'ms'); };
+  r.addEventListener('input', ust); ust(); } }</script>
 </body></html>

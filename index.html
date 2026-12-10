@@ -1122,12 +1122,11 @@ html.br-otkr,html.br-otkr body{background-color:#A4A3A3}
       .then(() => zapOchered(ochered().filter((x) => x !== body))).catch(() => {}); };
   ochered().forEach((body) => otpravit(body));
   // Бронь сообщает боту (слово владельца 09.12; связка проверена 7 из 7): в ссылке из бота есть номер человека в ChatPlace (c=…).
-  // После брони сайт стучится в «звонок» ChatPlace — бот сам пишет человеку «Место за тобой» (с ×2 — свой текст) и ставит метку,
-  // чтобы второе сообщение (×2) не приходило тому, кто уже занял место с ×2. ChatPlace отвечает {"success":true}; нет ответа или
+  // После брони сайт стучится в «звонок» ChatPlace — бот сам пишет человеку «Место за тобой», ставит метку «бронь» и через час
+  // присылает «Даю спец условия» (если анкеты ещё нет). ChatPlace отвечает {"success":true}; нет ответа или
   // ошибка — запрос лежит в памяти браузера и уходит ещё раз (через 5 и 30 секунд и при следующем заходе). Двойной бронь ChatPlace
   // сам отсекает (защита от повторов по номеру, 7 дней). Без номера (человек пришёл не из бота) — ничего не шлём.
-  const BOT_URL = {bron: 'https://api.chatplace.io/hooks/01a2581316cc72aca2a419b8d3002d350ea0239a982defa9514aa95915bc93f3fb74b64082351c41',
-    x2: 'https://api.chatplace.io/hooks/01a25813191d723a8ebf11c68d1a15315dac0286987965ae353f5cbb766f6f89021efc8822a1d1c7'};
+  const BOT_URL = {bron: 'https://api.chatplace.io/hooks/01a2581316cc72aca2a419b8d3002d350ea0239a982defa9514aa95915bc93f3fb74b64082351c41'};
   const CID_PAMYAT = 'rilsomet-cid', BOT_OCHERED = 'rilsomet-bot-ochered';
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let cid = UUID.test(izBota.cid || '') ? izBota.cid.toLowerCase() : '';
@@ -1136,7 +1135,7 @@ html.br-otkr,html.br-otkr body{background-color:#A4A3A3}
   const botZap = (o) => { try { o.length ? localStorage.setItem(BOT_OCHERED, JSON.stringify(o)) : localStorage.removeItem(BOT_OCHERED); } catch (e) {} };
   let botPamyat = [];
   const botSlat = (z) => fetch(BOT_URL[z.k], { method: 'POST', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ cid: z.cid, klyuch: ya ? z.cid + '-' + z.id : z.cid, sobytie: z.k === 'x2' ? 'bron_x2' : 'bron' }) })
+      body: JSON.stringify({ cid: z.cid, klyuch: ya ? z.cid + '-' + z.id : z.cid, sobytie: 'bron' }) })
     .then((r) => r.json()).then((j) => { if (j && j.success) { botPamyat = botPamyat.filter((x) => x.id !== z.id); botZap(botOch().filter((x) => x.id !== z.id)); } }).catch(() => {});
   const botVse = () => { const o = botOch(); (o.length ? o : botPamyat).forEach(botSlat); };
   const botu = (k) => { if (OBRAZEC || !cid) return; const z = { id: Date.now() + '-' + k, k, cid };

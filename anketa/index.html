@@ -21,6 +21,7 @@ body{margin:0;background:#E8E8ED;color:var(--ink);font:350 15px/1.4 Stolzl,-appl
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* СТРАНИЦА АНКЕТЫ НА САЙТЕ (html.str): тот же движок, без правой панели и без рамки телефона */
 html.str body{height:100dvh;background:#E8E8ED}
+@media (max-width:600px){html.str,html.str body{background:var(--str-fon,#F5F5F7)}}
 html.str .prav{display:none}
 html.str .lev{flex:1;padding:0;height:100dvh}
 html.str .tel-o{width:100%;max-width:500px;height:100dvh}
@@ -383,7 +384,7 @@ function schet(){
  return {rol,kto,dSam,dMon,minut,cena,minMes,chasy,ekon,ekonRol,ekonGod:ekon*12,nol:rol===0,vremya:A.q5!=null?MINT(A.q5):'',
   summa:cena!=null&&rol!=null?Math.round(cena*rol*dMon):null,nash:rol!=null?Math.round(rol*dMon*zr):0};
 }
-const podst=s=>{const c=schet(),im=(C.imya||'').trim();return (s||'').replace(/\{cena\}/g,c.cena!=null?fmt(c.cena):'?').replace(/\{ekonRol\}/g,fmt(c.ekonRol)).replace(/\{ekonGod\}/g,fmt(c.ekonGod)).replace(/\{ekon\}/g,fmt(c.ekon)).replace(/\{minRol\}/g,c.minut).replace(/,?\s*\{imya\}/g,m=>im?m.replace('{imya}',im):'').replace(/\{chasy\}/g,c.chasy!=null?c.chasy:'?').replace(/\{summa\}/g,c.summa!=null?fmt(c.summa):'?').replace(/\{nash\}/g,fmt(c.nash)).replace(/\{vgod\}/g,fmt(c.ekonGod)).replace(/\{vremya\}/g,c.vremya).replace(/\{ostalos_v\}/g,()=>{const s=spisok().filter(x=>x.startsWith('q'));return vopr(Math.max(0,s.length-1-s.indexOf(tek)))})};
+const podst=s=>{const c=schet(),im=(C.imya||'').trim();return (s||'').replace(/\{chasy\}(\s*)ч/g,(m,sp)=>c.minMes>0&&c.minMes<60?Math.round(c.minMes)+' мин':(c.chasy!=null?c.chasy:'?')+sp+'ч').replace(/\{cena\}/g,c.cena!=null?fmt(c.cena):'?').replace(/\{ekonRol\}/g,fmt(c.ekonRol)).replace(/\{ekonGod\}/g,fmt(c.ekonGod)).replace(/\{ekon\}/g,fmt(c.ekon)).replace(/\{minRol\}/g,c.minut).replace(/,?\s*\{imya\}/g,m=>im?m.replace('{imya}',im):'').replace(/\{chasy\}/g,c.chasy!=null?c.chasy:'?').replace(/\{summa\}/g,c.summa!=null?fmt(c.summa):'?').replace(/\{nash\}/g,fmt(c.nash)).replace(/\{vgod\}/g,fmt(c.ekonGod)).replace(/\{vremya\}/g,c.vremya).replace(/\{ostalos_v\}/g,()=>{const s=spisok().filter(x=>x.startsWith('q'));return vopr(Math.max(0,s.length-1-s.indexOf(tek)))})};
 
 /* ---------- ЗВУК ---------- */
 let zvukVkl=true,ctx=null,nbuf=null;
@@ -519,6 +520,7 @@ function risovat(sPanelyu){
  if(tek==='vhod')vhod(K);else if(tek==='fin')fin(K);else if(tek==='uzhe')uzhe(K);else vopros(K,naiti(tek));
  if(sPanelyu){panelEkrany();redaktor()}
  $('ank').scrollTop=0;
+ if(STR)fonStr();
  if(tek!=='fin'){finBylo=false;if(dvig){dvig=false;dvigVyb=null;$('kn-dvig').classList.add('vtor');$('kn-dvig').textContent='✋ Двигать блоки'}}
 }
 function vhod(K){const w=el('div','vhod');w.dataset.z='tekst';
@@ -550,7 +552,7 @@ function fin(K){let c=schet();const w=el('div','fin'+(dvig?' dvig':''));w.datase
  sv.innerHTML='<path d="M8 4c10 2 24 8 34 18 7 7 12 16 14 30"/><path d="M47 44l9 11 9-12"/>';db('strelka',sv);
  if(pusto){const v=el('div','fp'),ch=el('div','chis');ch.appendChild(tx('span',null,'fin.pustoCh'));v.appendChild(ch);v.appendChild(tx('div','cap','fin.pustoCap'));db('fp1',v)}
  pills.forEach((x,k)=>{const v=blok(x[0],x[1],x[2],x[3]);if(x[4]==='god'&&c.ekonGod){const g=el('div','cap god',fmt(c.ekonGod)+' ₽ в год');v.appendChild(g)}db(k?'fp2':'fp1',v)});
- db('x2',txr('div','x2','fin.x2'));db('tx',tx('p','tx','fin.tx'));db('ssyl',tx('span','ssyl','fin.ssylka'));
+ db('x2',txr('div','x2','fin.x2'));db('tx',tx('p','tx','fin.tx'));{const a=tx('a','ssyl','fin.ssylka'),nik=String(vzyat('fin.ssylka')||'').trim().replace(/^@+/,'').replace(/^https?:\/\/t\.me\//,'');a.href='https://t.me/'+nik;a.target='_blank';a.rel='noopener';a.style.textDecoration='none';a.onclick=e=>{if(pravka||dvig)e.preventDefault()};db('ssyl',a)}
  if(dvig)w.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
  setTimeout(()=>w.querySelectorAll('.num').forEach((e,k)=>{const n=+e.dataset.do,t0=performance.now()+1050+k*300,dl=1300;if(dvig||pravka&&!novyi||matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=fmt(n);return}(function sh(t){const x=Math.max(0,Math.min(1,(t-t0)/dl));e.textContent=fmt(n*(1-Math.pow(1-x,3)));if(x<1)requestAnimationFrame(sh)})(performance.now())}),0);
  K.appendChild(w);if(novyi&&!dvig)finKonf();if(STR&&novyi)otpravit()}
@@ -863,6 +865,9 @@ function slat(){if(!STR||!STR.pochta)return;const o=ochered();if(!o.length)retur
 function otpravit(){const z=sobratOtvety();window.__ANKETA_OTVET=z;if(!KTO.ya)lss(ANK_PAMYAT,z.kogda);
  if(!STR.pochta){console.log('Анкета (почтальон ещё не подключён):',z);return}
  lss(ANK_OCHERED,JSON.stringify(ochered().concat(z)));slat();setTimeout(slat,5000);setTimeout(slat,30000)}
+/* фон страницы на телефоне = фон экрана анкеты (меняется плавно: обычный → бежевый → финал) */
+let fonT=0;function fonStr(){const m=document.querySelector('meta[name=theme-color]'),t0=performance.now();cancelAnimationFrame(fonT);
+ (function sh(){const c=getComputedStyle(EK).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'){document.documentElement.style.setProperty('--str-fon',c);if(m)m.content=c}if(performance.now()-t0<700)fonT=requestAnimationFrame(sh)})()}
 function stranica(){document.documentElement.classList.add('str');
  vosst(STR.dannye);
  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),ok=v=>{v=(v||'').trim();return v&&!v.includes('{{')?v:''};

@@ -688,8 +688,8 @@ html.js-poy body{overflow-x:clip}
 </style>
 <style>.chisto-pustoe{height:110vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#8E8E93;font:17px/1.4 -apple-system,system-ui,sans-serif;padding:0 24px}
 /* коробка: страница листается внутри своего окна во весь экран — сам документ стоит, Safari не прячет и не показывает панели */
-html.korobka,html.korobka body{height:100%;overflow:hidden;scroll-padding-top:0}
-html.korobka #korobka{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+html.korobka,html.korobka body{height:100%;overflow:hidden;scroll-padding-top:0;overscroll-behavior:none;touch-action:pan-y pinch-zoom}
+html.korobka #korobka{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
 #kv{overflow-x:clip} /* лишняя ширина ленты обрезается по краям экрана — шире экрана страница не становится */ /* вбок коробка не листается: лента шире экрана, иначе сайт ездил влево-вправо (замечание владельца 08:27) */
 .dogon{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:99998;display:none;align-items:center;gap:12px;background:rgba(0,0,0,.78);color:#fff;border-radius:14px;padding:10px 14px;font:600 14px/1.2 -apple-system,system-ui,sans-serif}
 .dogon input{flex:1;accent-color:#fff}

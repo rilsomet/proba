@@ -402,6 +402,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .dk.le-verh .dk-scena{position:relative;timeline-scope:--dkLe}
 .dk-metka{display:none}
 .dk.le-verh .dk-metka{display:block;position:absolute;left:0;width:1px;opacity:0;pointer-events:none;view-timeline:--dkLe block}
+.dk-pin.le-sglazh,.dk-pin.le-sglazh .dk-k{transition:transform var(--dk-le-sglazh,150ms) cubic-bezier(.25,.6,.3,1)}
 .dk-tochki{display:none;justify-content:center;gap:2px;margin-top:4px}
 .dk.dk-js.an-lenta .dk-tochki{display:flex}
 .dk-tochki button{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
@@ -446,10 +447,10 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   // там ленту ведёт скрипт; в Chrome и похожих — сам браузер. ?dvig=skript / ?dvig=brauzer в адресе — принудительно один из путей
   const ua = navigator.userAgent, webkit = /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
   // опыт 10.12: ?lenta=palec — лента пальцем вбок; ?lenta=verh — от листания вниз, мерка от верхнего края экрана (без прыжков от панелей Safari)
-  const LV = (location.search.match(/[?&]lenta=(palec|verh)/) || [])[1] || ''; if (LV) s.classList.add('le-' + LV);
+  const LV = (location.search.match(/[?&]lenta=(palec|verh|sglazh)/) || [])[1] || ''; if (LV) s.classList.add('le-' + LV);
   const CSSV = LV === 'verh' && !!(window.CSS && CSS.supports('view-timeline: --a block') && CSS.supports('timeline-scope: --a') && CSS.supports('animation-timeline: --a'));
   const metka = document.createElement('div'); metka.className = 'dk-metka'; metka.setAttribute('aria-hidden', 'true'); sc.appendChild(metka);
-  const CSSL = LV !== 'palec' && (CSSV || !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search) && (!webkit || /[?&]dvig=brauzer/.test(location.search)));
+  const CSSL = LV !== 'palec' && LV !== 'sglazh' && (CSSV || !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search) && (!webkit || /[?&]dvig=brauzer/.test(location.search)));
   let leKf = null;
   // лента идёт ровно за пальцем: на сколько точек сдвинул палец — на столько же точек едет лента (при скорости 1), без разгона
   // и торможения; на средних карточках — короткая остановка (лента стоит, пока палец проходит leDw точек)
@@ -466,7 +467,10 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   const lePal = () => { const best = leShag ? cl(Math.round(pin.scrollLeft / leShag), 0, N - 1) : 0;
     if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
   const leKadr = () => { if (LV === 'palec') { lePal(); return; } const p = lePut > 0 ? cl((scrollY - leA) / lePut, 0, 1) : 0, x = lePoz(p);
-    if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
+    // опыт 10.12 (?lenta=sglazh): лента каждый кадр получает своё место, а доезжает до него сама (переход transform — его рисует
+    // телефон отдельно от страницы, поэтому замирание страницы при движении панели Safari не даёт скачка, лента просто доезжает)
+    if (LV === 'sglazh') { pin.style.transform = `translate3d(${(-x).toFixed(2)}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, x, leUg, leMash); }
+    else if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
       if (leIdx < 0 || Math.abs(f - leIdx) > .55) { leIdx = cl(Math.round(f), 0, N - 1); const xx = leIdx * leShag;
         pin.style.transform = `translate3d(${-xx}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, xx, leUg, leMash); } }
     const best = Math.round(x / leShag); if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
@@ -514,7 +518,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
       lePut = (N - 1) * leShag * leSk + (N - 2) * leDw;
       leTop = Math.max(56, (ekran() - vl) / 2); lip.style.top = leTop + 'px'; sc.style.height = (vl + lePut) + 'px';
       // места карточек считаем один раз здесь, а не на каждом кадре листания
-      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL);
+      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL && LV !== 'sglazh'); pin.classList.toggle('le-sglazh', LV === 'sglazh');
       leA = sc.getBoundingClientRect().top + scrollY - leTop; leKadry(); }
     else if (r === 'an-veer') pin.style.height = (m + (N - 1) * v('--dk-ve-sdvig', 64)) + 'px';
     else if (r === 'an-raskl') { if (sygrano) K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i); k.style.transform = `rotate(${(i % 2 ? 1 : -1) * v('--dk-ra-ugol', 1.5)}deg)`; }); else kuchka(); }

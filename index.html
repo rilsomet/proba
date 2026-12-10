@@ -929,7 +929,7 @@ window.__BS = {igrat};
 .br .kn{height:var(--f-kn-vys)}
 .br-gotovo{display:none;padding:10px 0 10px;text-align:center}
 /* картинка «даю спец условия» (образец sait/obrazcy/kartinka-spec, выбор владельца — «Две белые пилюли») — вместо синей галочки */
-.br-gotovo .br-kart{display:block;width:100%;height:auto;margin:0 0 16px;border-radius:var(--f-pole-radius);transform:scale(.92);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.br-gotovo .br-kart{display:block;width:80%;height:auto;margin:0 auto 14px;border-radius:var(--f-pole-radius);transform:scale(.92);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s}
 .br-gotovo b{display:block;font-weight:500;font-size:var(--f-zag);letter-spacing:-.03em}
 .br-gotovo p{margin:6px 0 0;font-size:var(--f-str);color:var(--seryy)}
 .br-gotovo .br-ank{margin:20px 0 0;text-decoration:none}
@@ -954,6 +954,12 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
    затемнение с размытием уходит под неё на 200px, чтобы сквозь панель был виден размытый сайт, а не резкий. Сайт под окном
    не прячем (владелец: размытый сайт должен оставаться). Низ — белый запас окна 120px под нижней панелью. */
 .br-fon{inset:-200px 0}
+/* Safari на iPhone (iOS 26, замечание владельца 10.12 19:17): полосу под адресной строкой и под нижней панелью Safari красит сам —
+   цветом фона страницы, а не затемнением окна. Пока окно брони открыто, фон страницы = цвет затемнённого сайта (снято с его скрина),
+   и браузеру подсказываем тот же цвет (theme-color) — верх экрана затемнён целиком, без светлой полосы. */
+html.br-otkr,html.br-otkr body{background-color:#A4A3A3}
+/* «Место за тобой» с картинкой выше формы — окно чуть выше и картинка чуть меньше, чтобы всё влезало без прокрутки */
+.br.gotovo{max-height:calc(min(94svh, var(--vidno, 100svh) * .94) + 120px)}
 /* Высота окна (замечание владельца 08.12 15:00): «vh» на iPhone считает экран так, будто панелей браузера нет, — в Телеграме окно выходило
    выше видимой части и его верх уходил под верхнюю панель. Теперь высота — от реально видимой части экрана (svh и --vidno из скрипта). */
 </style>
@@ -1155,6 +1161,10 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
   addEventListener('scroll', krayaPusk, {passive: true}); addEventListener('resize', krayaPusk);
   if (window.visualViewport) visualViewport.addEventListener('resize', krayaPusk);
   new MutationObserver(krayaNa).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  // цвет панелей браузера, пока окно открыто (см. html.br-otkr в стилях); закрыто — подсказку убираем, браузер берёт цвет сам
+  const tema = document.createElement('meta'); tema.name = 'theme-color'; tema.content = '#A4A3A3';
+  const temaNa = () => { const otkr = document.documentElement.classList.contains('br-otkr'); if (otkr && !tema.parentNode) document.head.appendChild(tema); else if (!otkr && tema.parentNode) tema.remove(); };
+  new MutationObserver(temaNa).observe(document.documentElement, {attributes: true, attributeFilter: ['class']}); temaNa();
   krayaNa();
   // видимая высота экрана (без панелей браузера) — для высоты окна брони
   // пока открыта клавиатура (курсор в поле), высоту не трогаем — окно не прыгает под пальцем

@@ -9,6 +9,26 @@
 <link rel="preload" href="shrifty/stolzl_book.woff2" as="font" type="font/woff2" crossorigin>
 <!-- до первой отрисовки: шапка и всё вокруг оффера скрыты, пока идёт вступление — без мелькания в первые доли секунды -->
 <!-- пришёл из второго сообщения бота (ссылка с #x2): вступления нет, окно брони уже открыто с первого кадра, без выезда (слово владельца 08.12) -->
+<!-- опыт 10.12 (поиск причины прыжков ленты в Safari), только по ссылке: ?tiho=1 — сайт не реагирует на прятание панелей Safari
+     (смена одной высоты экрана); ?metr=1 — счётчик застываний в углу (краснеет, когда кадр дольше 25 мс) -->
+<script>{ window.__TIHO = /[?&]tiho=1/.test(location.search);
+  // обёртка для реакции на смену размера окна: в тихом режиме — только когда меняется ширина (поворот телефона)
+  window.__shir = (fn) => { let w = innerWidth; return () => { if (window.__TIHO && innerWidth === w) return; w = innerWidth; fn(); }; };
+  if (/[?&]metr=1/.test(location.search)) addEventListener('DOMContentLoaded', () => {
+    const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 70px);right:8px;z-index:99999;pointer-events:none;white-space:pre;font:600 12px/1.4 -apple-system,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.75);padding:7px 10px;border-radius:10px';
+    document.body.appendChild(d);
+    let t0 = 0, zast = 0, pan = 0, krasn = 0, upd = 0; const okno = [];
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { pan++; });
+    const rezh = (window.__TIHO ? 'тихий режим' : 'обычный') + (/[?&]lenta=verh/.test(location.search) ? ' · verh' : '');
+    const shag = (t) => { if (t0) { const dt = t - t0; okno.push([t, dt]); if (dt > 25) { zast++; krasn = t; } }
+      t0 = t; while (okno.length && t - okno[0][0] > 2000) okno.shift();
+      d.style.background = t - krasn < 350 ? 'rgba(215,30,30,.92)' : 'rgba(0,0,0,.75)';
+      if (t - upd > 200) { upd = t; let mx = 0; okno.forEach((x) => { if (x[1] > mx) mx = x[1]; });
+        d.textContent = rezh + '\nхудший кадр за 2 с: ' + Math.round(mx) + ' мс\nзастываний: ' + zast + '\nдвижений панели: ' + pan; }
+      requestAnimationFrame(shag); };
+    requestAnimationFrame(shag); });
+}</script>
 <script>{ const k = document.documentElement; if (new URLSearchParams(location.hash.slice(1)).has('x2')) k.classList.add('br-x2-vhod', 'br-otkr', 'br-srazu', 'x2-zhdu');
   else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) k.classList.add('vst-idet'); }</script>
 <style>
@@ -310,7 +330,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   addEventListener('scroll', proverka, {passive: true});
   addEventListener('load', () => { zagr = true; setTimeout(proverka, 300); });
   if (zagr) setTimeout(proverka, 300);
-  addEventListener('resize', () => { const k = li.findIndex((x) => x.classList.contains('seychas')); if (k >= 0) na(k); });
+  addEventListener('resize', window.__shir(() => { const k = li.findIndex((x) => x.classList.contains('seychas')); if (k >= 0) na(k); }));
   window.__KR = {igrat: () => { gotovo = false; idet = true; igrat(); tm.push(setTimeout(() => { gotovo = true; }, konec())); }}; }
 </script>
 
@@ -615,7 +635,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 { const e = document.getElementById('sb-tekst'); let idet = false;
   const vlez = () => { if (idet) return; idet = true; e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth;
     if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw * .98) + 'px'; idet = false; };
-  addEventListener('resize', vlez); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
+  addEventListener('resize', window.__shir(vlez)); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
   new MutationObserver(() => requestAnimationFrame(vlez)).observe(e, {childList: true, subtree: true, characterData: true});
   new MutationObserver(() => requestAnimationFrame(vlez)).observe(document.documentElement, {attributes: true, attributeFilter: ['style']}); vlez(); }
 </script>
@@ -842,7 +862,7 @@ window.__BS = {igrat};
 { const e = document.getElementById('nz-tx'); let idet = false;
   const vlez = () => { if (idet) return; idet = true; e.style.fontSize = ''; const w = e.parentElement.clientWidth - parseFloat(getComputedStyle(e.parentElement).paddingLeft) * 2, sw = e.scrollWidth;
     if (w > 0 && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw * .98) + 'px'; idet = false; };
-  addEventListener('resize', vlez); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
+  addEventListener('resize', window.__shir(vlez)); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
   new MutationObserver(() => requestAnimationFrame(vlez)).observe(e, {childList: true, subtree: true, characterData: true});
   new MutationObserver(() => requestAnimationFrame(vlez)).observe(document.documentElement, {attributes: true, attributeFilter: ['style']}); vlez(); }
 </script>
@@ -991,7 +1011,7 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
 { const h = document.getElementById('fin-zag'); let idet = false;
   const vlez = () => { if (idet) return; idet = true; h.style.fontSize = ''; const w = h.clientWidth, sw = h.scrollWidth;
     if (w && sw > w) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * w / sw * .98) + 'px'; idet = false; };
-  addEventListener('resize', vlez); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
+  addEventListener('resize', window.__shir(vlez)); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
   new MutationObserver(() => requestAnimationFrame(vlez)).observe(h, {childList: true, subtree: true, characterData: true}); vlez(); }
 </script>
 <h2 class="fz-b" aria-hidden="true"><small>забудь про монтаж</small><span>займись<br>прибылью</span></h2>
@@ -1194,8 +1214,10 @@ html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!impo
   krayaNa();
   // видимая высота экрана (без панелей браузера) — для высоты окна брони
   // пока открыта клавиатура (курсор в поле), высоту не трогаем — окно не прыгает под пальцем
-  const vidno = () => { if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const v = window.visualViewport; document.documentElement.style.setProperty('--vidno', (v ? v.height : innerHeight) + 'px'); };
+  // тихий режим: видимую высоту считаем, только пока окно брони открыто — иначе каждое движение панели Safari перекрашивало всю страницу
+  const vidno = () => { if (window.__TIHO && !document.documentElement.classList.contains('br-otkr')) return; if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const v = window.visualViewport; document.documentElement.style.setProperty('--vidno', (v ? v.height : innerHeight) + 'px'); };
   vidno(); if (window.visualViewport) visualViewport.addEventListener('resize', vidno); addEventListener('resize', vidno);
+  if (window.__TIHO) new MutationObserver(vidno).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
   if (izX2) { tOtkr = Date.now(); otkr(); document.documentElement.classList.remove('x2-zhdu'); requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('br-srazu'))); }
   window.__BR = {gotovoX2, x2: () => { x2rezhim = true; otkr(); }, otkr, zakr, gotovo: () => { otkr(); br.classList.add('gotovo'); }, povtor: () => { zapomnit(); otkr(); }, zabyt: () => { pomnyu = false; try { localStorage.removeItem(PAMYAT); } catch (e) {} }}; }
 </script>
@@ -1386,7 +1408,7 @@ html.js-poy body{overflow-x:clip}
   const pusk = () => { if (!kadr) kadr = requestAnimationFrame(shag); };
   mesto(); shag(performance.now());
   addEventListener('scroll', pusk, {passive: true});
-  addEventListener('resize', () => { mesto(); pusk(); });
+  addEventListener('resize', window.__shir(() => { mesto(); pusk(); }));
   if ('ResizeObserver' in window) new ResizeObserver(() => { mesto(); pusk(); }).observe(document.body);
   addEventListener('load', () => { mesto(); pusk(); });
   window.__POY = {snova: () => { ely.forEach((x) => { x.s = 0; x.gotov = false; x.e.classList.remove('vidno'); }); mesto(); pusk(); }, pusk}; } }

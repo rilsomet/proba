@@ -883,10 +883,9 @@ function stranica(){document.documentElement.classList.add('str');
  const h=new URLSearchParams(location.hash.slice(1)),q=new URLSearchParams(location.search),ok=v=>{v=(v||'').trim();return v&&!v.includes('{{')?v:''};
  if(q.get('ya')==='1')lss('rilsomet-ya','1');if(q.get('ya')==='0')lss('rilsomet-ya','');
  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
- KTO={ya:!!lsg('rilsomet-ya'),tg:ok(h.get('u')).replace(/^@+/,''),tel:ok(h.get('t')),cid:ok(h.get('c')).toLowerCase(),imya:ok(h.get('n'))||lsg('rilsomet-imya')};
+ KTO={ya:!!lsg('rilsomet-ya'),tg:ok(h.get('u')).replace(/^@+/,''),tel:ok(h.get('t')),cid:ok(h.get('c')).toLowerCase(),imya:lsg('rilsomet-imya')||ok(h.get('n'))}; /* имя: сначала то, что человек сам написал в окне брони (rilsomet-imya), имя из Телеграма — только если брони с этого телефона нет (слово владельца 10.12 20:35) */
  if(!UUID.test(KTO.cid))KTO.cid=UUID.test(lsg('rilsomet-cid'))?lsg('rilsomet-cid'):'';else lss('rilsomet-cid',KTO.cid);
  if(KTO.tg)lss('rilsomet-tg',KTO.tg);else KTO.tg=lsg('rilsomet-tg');
- if(KTO.imya)lss('rilsomet-imya',KTO.imya);
  if([...h.keys()].length||q.has('ya')){try{history.replaceState(null,'',location.pathname)}catch(e){}}
  C.imya=KTO.imya;pravka=false;stop=false;
  /* уже отвечал (этот телефон помнит) — экран «Уже ответил»; брони нет — сначала окно брони на сайте, потом обратно сюда. Устройства владельца (?ya=1) — можно проходить сколько угодно */

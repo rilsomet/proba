@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Лента — чистая проверка</title>
+<!-- опыт 10.12: только блок «Это для тебя, если», без остального сайта и его скриптов — чтобы понять, мешает ли ленте остальной код -->
+<!-- опыт 10.12 (поиск причины прыжков ленты в Safari), только по ссылке: ?tiho=1 — сайт не реагирует на прятание панелей Safari
+     (смена одной высоты экрана); ?metr=1 — счётчик застываний в углу (краснеет, когда кадр дольше 25 мс) -->
+<script>{ window.__TIHO = /[?&]tiho=1/.test(location.search);
+  // обёртка для реакции на смену размера окна: в тихом режиме — только когда меняется ширина (поворот телефона)
+  window.__shir = (fn) => { let w = innerWidth; return () => { if (window.__TIHO && innerWidth === w) return; w = innerWidth; fn(); }; };
+  if (/[?&]metr=1/.test(location.search)) addEventListener('DOMContentLoaded', () => {
+    const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 70px);right:8px;z-index:99999;pointer-events:none;white-space:pre;font:600 12px/1.4 -apple-system,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.75);padding:7px 10px;border-radius:10px';
+    document.body.appendChild(d);
+    let t0 = 0, zast = 0, pan = 0, krasn = 0, upd = 0; const okno = [];
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => { pan++; });
+    const rezh = (window.__TIHO ? 'тихий режим' : 'обычный') + (/[?&]lenta=verh/.test(location.search) ? ' · verh' : '');
+    const shag = (t) => { if (t0) { const dt = t - t0; okno.push([t, dt]); if (dt > 25) { zast++; krasn = t; } }
+      t0 = t; while (okno.length && t - okno[0][0] > 2000) okno.shift();
+      d.style.background = t - krasn < 350 ? 'rgba(215,30,30,.92)' : 'rgba(0,0,0,.75)';
+      if (t - upd > 200) { upd = t; let mx = 0; okno.forEach((x) => { if (x[1] > mx) mx = x[1]; });
+        d.textContent = rezh + '\nхудший кадр за 2 с: ' + Math.round(mx) + ' мс\nзастываний: ' + zast + '\nдвижений панели: ' + pan; }
+      requestAnimationFrame(shag); };
+    requestAnimationFrame(shag); });
+}</script>
+<style>
+/* VOICE: спокойно и точно, как Apple. IDEA: первый экран — сам продукт в работе: настоящая анимация «Claude сам монтирует».
+   PICTURE: живая сцена 9:16 из системы монтажа в карточке. COLOUR: #F5F5F7 фон, #1D1D1F текст, два серых; акцент — синий
+   из значка «0 мин» (кнопки и главное «0 минут»); зелёная точка — только «работает». TYPE: Stolzl.
+   LAYOUT: телефон первым, всё по центру, заголовок ромбом. Все отступы — ручки ниже (:root), подбираются в образце. */
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_book.woff2) format("woff2");font-weight:350;font-display:swap}
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Stolzl;src:url(shrifty/stolzl_medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Stolzl;src:url(demo/fonts/stolzl_light.woff2) format("woff2");font-weight:300;font-display:swap}
+@font-face{font-family:Stolzl;src:url(demo/fonts/stolzl_bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--fon:#F5F5F7;--ink:#1D1D1F;--seryy:#6E6E73;--tihiy:#86868B;--zel:#30B15B;
+ --sin:#2F5FD6;--sin-verh:#5585F2;--sin-niz:#2C59D2;--sin-zhat:#244BB0}
+/* ручки первого экрана — одним местом; значения подобрал владелец в образце (07.12 13:39), записаны в brend/baza.md */
+:root{--pole:15px;--pole-ofer:37px;--verh:127px;--h1-pod:15px;--pod-scena:24px;--scena-pole:20px;--scena-radius:28px;
+ --po-vys:6px;--po-pole:20px;--po-niz:22px;--po-radius:3px;--po-fon:.12;--po-prozr:1;--po-shrift:14px;--po-zazor:10px;--po-plashka:.5;--po-plashka-pole:12px;
+ --plashka:2;--kursor:1.4;--pl-ton:.14;--scena-plitki:20px;--plitki-zazor:8px;--plitki-knopka:34px;--pl-vys:72px;
+ --knopka-shrift:17px;--knopka-vys:48px;
+ --pole-pod:28px;--pod-shrift:17.5px;
+ --bs-verh:0px;--bs-pole:15px;--bs-niz:56px;--bs-zag:28px;--bs-zag-per:16px;--bs-per-vys:40px;--bs-per-shrift:15px;--bs-per-radius:20px;--bs-per-ryady:20px;
+ --vs-radius:24px;--vs-k-pole:18px;--vs-kol-zazor:6px;--vs-shapka:13px;--vs-r-zazor:11px;--vs-metka:13.5px;--vs-bol:17px;--vs-rez:18px;--vs-linia:.75px;
+ --bs-blok-fon:#F5F5F7;--bs-fon-verh:40px;--bs-fon-niz:24px;--vs-pl-fon:#1D1D1F;--vs-pl-podp:#A1A1A6;--vs-pl2-fon:#2F5FD6;--vs-pl2-tekst:#FFFFFF;--vs-pl-pole:16px;--vs-pl-zazor:8px;--vs-k-polz:12px;
+ --kl-k-pole:12px;--kl-polz-zazor:18px;--kl-l:15px;--kl-v:17px;--kl-trek:6px;--kl-ruchka:28px;--kl-sn:12.5px;
+ --bs-bol-cvet:#86868B;--bs-bol-posle:#AEAEB2;--bs-rez-cvet:#2F5FD6;--bs-linia-cvet:#86868B;
+ --bs-start:.2s;--bs-shag:.3s;--bs-poyav:.55s;--bs-pauza:.35s;--bs-cherk:.5s;--bs-rez-t:.5s;
+ --fb-verh:15px;--fb-pole:15px;--fb-radius:24px;--fb-k-pole:28px;--fb-zag:30.5px;--fb-zag-zag:9px;--fb-zag-str:27px;--fb-str:14.5px;--fb-str-kn:8px;--fb-kn-vys:50px;--fb-niz:56px;--fb-fon:#000005;
+ --f-radius:28px;--f-pole:20px;--f-zag:24px;--f-str:15px;--f-pole-vys:50px;--f-pole-radius:14px;--f-shrift:17px;--f-metka:13px;--f-zazor:10px;--f-kn-vys:50px;--f-fon-pol:#F5F5F7;
+ --q-verh:0px;--q-pole:15px;--q-zag:28px;--q-zag-sp:20px;--q-niz:56px;--q-radius:24px;--q-gr:13px;--q-gr-otst:22px;--q-gr-sp:8px;--q-pv:17px;--q-pg:18px;--q-vopr:17px;--q-otv:15.5px;--q-otv-otst:6px;--q-plus:20px;--q-vopr-cvet:#1D1D1F;--q-otv-cvet:#6E6E73;--q-plus-cvet:#2F5FD6;
+ --n-verh:10px;--n-otst:16px;--n-otst-verh:26px;--n-otst-niz:26px;--n-k-pole:22px;--n-k-radius:28px;--n-pole:15px;--n-zag:28px;--n-zag-pl:20px;--n-niz:40px;--n-zazor:10px;--n-radius:24px;--n-pole-pl:18px;--n-vys:80px;--n-znachok:34px;--n-zn-sl:12px;--n-slovo:20px;--n-zn-cvet:#FFFFFF;--n-pl-fon:#000005;--n-pl-tekst:#FFFFFF;--n-zn-tolsh:1.5;--n-ton:.07;
+ --bp-otst:14px;--bp-shrift:14px;--bp-ton:.1;--bp-cvet:#2F5FD6;--pl-chern-fon:#1D1D1F;--pl-chern-podp:#A1A1A6;--pl-shir-vys:52px;--pl-shir-shrift:17px;
+ --vst-pauza:1.2s;--vst-poezdka:.6s;--vst-masht:1;--blik-t:.9s;--blik-cvet:#8FB0FF;--nol-zader:1s;--nol-t:.8s;
+ --pl-shrift:21px;--pl-pole:8px;--pl-zazor:5px;--pl-podpis:13px;--znak:28px;--scena-fon:#F5F5F7}
+*{box-sizing:border-box;min-width:0}
+/* сайт листается только вниз: в Safari на iPhone наклонённые сцены анимаций раздували ширину страницы, и она ездила вбок
+   (замечание владельца 08.12 11:34). Сцены обрезаются по своей карточке (contain:paint), а вбок страница не листается вовсе */
+html{scroll-behavior:smooth;scroll-padding-top:64px;overflow-x:hidden}
+button,a,label,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--fon);color:var(--ink);font:350 17px/1.47 Stolzl,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* вход из бота (#x2): браузер рисует страницу по частям — пока окно брони не нарисовано, сайт не показываем, чтобы не мелькали
+   шапка и оффер (замечание владельца 08.12 15:17, запись экрана) */
+html.x2-zhdu body>:not(#br-o){visibility:hidden}
+</style>
+<style>
+.nav{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pole);background:rgba(245,245,247,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(29,29,31,.06)}
+.znak{display:flex;align-items:center;gap:9px;font-weight:500;font-size:16px;letter-spacing:-.02em}
+.znak img{width:var(--znak);height:var(--znak);border-radius:calc(var(--znak) * .227);box-shadow:0 2px 6px rgba(22,52,140,.18)}
+.mini{background:var(--sin);color:#fff;font-size:13px;font-weight:500;padding:8px 15px;border-radius:980px;transition:background .2s}
+@media (hover:hover){.mini:hover{background:var(--sin-zhat)}}
+/* пометка «программа для Mac» в шапке — варианты классом у body (слово владельца 08.12 11:17):
+   sh-ryadom — «для Mac» серым в строку с именем; sh-pod — вторая строчка «программа для macOS» под именем;
+   sh-metka — маленькая метка «macOS» после имени; sh-polosa — тонкая чёрная полоса над шапкой; без класса — как было */
+.zn-t{display:flex;flex-direction:column;line-height:1.1}
+.zn-mac,.zn-pod,.zn-metka,.nav-pol{display:none}
+body.sh-ryadom .zn-t{flex-direction:row;align-items:baseline;gap:5px}
+body.sh-ryadom .zn-mac{display:inline;font-weight:400;color:var(--tihiy)}
+body.sh-pod .zn-pod{display:block;margin-top:2px;font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--seryy)}
+body.sh-metka .zn-metka{display:inline-flex;align-items:center;margin-left:-3px;padding:3px 7px;border-radius:7px;border:1px solid rgba(29,29,31,.16);font-size:11px;font-weight:500;letter-spacing:0;color:var(--seryy)}
+.nav-pol{padding:7px 12px;background:#1D1D1F;color:#fff;font-size:12.5px;line-height:1.2;letter-spacing:-.01em;text-align:center}
+.nav-pol span{color:#A1A1A6}
+body.sh-polosa .nav-pol{display:block}
+/* значок в шапке можно убрать — класс bez-znaka у .znak (проба по слову владельца 08.12 11:21) */
+.znak.bez-znaka img{display:none}
+</style>
+<style>
+.hero{max-width:680px;margin:0 auto;padding:var(--verh) var(--pole) 56px;text-align:center}
+/* заголовок ромбом: три строки, средняя — во всю ширину экрана; поля у крупного текста маленькие, размер — под ширину телефона */
+.hero h1{margin:0 calc(var(--pole-ofer) - var(--pole));white-space:nowrap;font-weight:500;font-size:clamp(20px,calc((100vw - 2 * var(--pole-ofer))/12.1),36px);line-height:1.08;letter-spacing:-.05em}
+.hero h1 .tiho{color:var(--tihiy)}
+.pod .vmeste{white-space:nowrap}
+/* цепочка под подзаголовком (слово владельца 09.12): одна строка сама ужимается, чтобы не вылезти за край */
+.pod{text-wrap:balance;margin:var(--h1-pod) calc(var(--pole-pod) - var(--pole)) 0;font-size:var(--pod-shrift);line-height:1.35;color:var(--seryy)}
+/* «0 минут» в подзаголовке — главный смысл; вариант задаёт класс у .pod */
+.nol{position:relative;display:inline-block;white-space:nowrap;color:var(--ink);font-weight:500;z-index:0}
+.pod.v1 .nol{color:#fff;padding:0 6px;margin:0 2px}.pod.v1 .nol::before{content:"";position:absolute;inset:-1px 0 0;background:var(--sin);border-radius:7px;transform:rotate(-3deg) skewX(-8deg);z-index:-1}
+.pod.v2 .nol{color:var(--sin)}.pod.v2 .nol::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;border-radius:2px;background:var(--sin);transform:rotate(-1.5deg)}
+.pod.v3 .nol{color:#fff;padding:1px 10px 2px;margin:0 2px;border-radius:980px;background:linear-gradient(180deg,var(--sin-verh),var(--sin-niz));box-shadow:0 4px 12px rgba(44,89,210,.28)}
+.pod.v4 .nol{color:var(--sin)}.pod.v4 .nol::before{content:"";position:absolute;left:-3px;right:-3px;bottom:1px;height:45%;background:rgba(85,133,242,.2);border-radius:4px;transform:rotate(-2deg);z-index:-1}
+/* сцена — карточка; поля карточки отдельно от полей страницы; полоса прогресса — слой поверх карточки */
+.scena-o{position:relative;margin:var(--pod-scena) calc(var(--scena-pole) - var(--pole)) 0}
+.scena{width:100%;aspect-ratio:9/16;overflow:hidden;contain:paint;background:var(--scena-fon);border-radius:var(--scena-radius);clip-path:inset(0 round var(--scena-radius));-webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000);isolation:isolate}
+.polosa{border-radius:var(--scena-radius)}
+.fakty{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:var(--plitki-zazor);max-width:420px;margin:var(--scena-plitki) auto 0}
+/* все шесть плиток одинаковые: одна высота, один отступ, всё по центру; значение и подпись — по одной строке, одного размера */
+.fakt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--pl-vys);text-align:center;background:#fff;border-radius:20px;padding:0 var(--pl-pole)}
+.fakt b{display:block;font-weight:500;font-size:var(--pl-shrift);letter-spacing:-.035em;line-height:1.05;white-space:nowrap}
+.fakt span{display:block;margin-top:var(--pl-zazor);font-size:var(--pl-podpis);line-height:1.2;color:var(--seryy);white-space:nowrap}
+.fakty.r2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* оттенки плиток (кроме главной): вид задаёт класс у .fakty, сила оттенка — --pl-ton */
+.fakty.t-ten .fakt{box-shadow:0 1px 2px rgba(29,29,31,.05),0 8px 22px rgba(29,29,31,.08)}
+.fakty.t-sin .fakt{background:color-mix(in srgb,var(--sin) calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-lest .fakt:nth-child(2){background:color-mix(in srgb,var(--sin) calc(min(1,var(--pl-ton) * .4) * 100%),#fff)}
+.fakty.t-lest .fakt:nth-child(3){background:color-mix(in srgb,var(--sin) calc(min(1,var(--pl-ton) * .6) * 100%),#fff)}
+.fakty.t-lest .fakt:nth-child(4){background:color-mix(in srgb,var(--sin) calc(min(1,var(--pl-ton) * .8) * 100%),#fff)}
+.fakty.t-lest .fakt:nth-child(5){background:color-mix(in srgb,var(--sin) calc(min(1,var(--pl-ton)) * 100%),#fff)}
+.fakty.t-lest .fakt:nth-child(6){background:color-mix(in srgb,var(--sin) calc(min(1,var(--pl-ton) * 1.2) * 100%),#fff)}
+.fakty.t-pastel .fakt:nth-child(2){background:color-mix(in srgb,#2F5FD6 calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-pastel .fakt:nth-child(3){background:color-mix(in srgb,#7B61FF calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-pastel .fakt:nth-child(4){background:color-mix(in srgb,#1FA878 calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-pastel .fakt:nth-child(5){background:color-mix(in srgb,#FF8A3D calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-pastel .fakt:nth-child(6){background:color-mix(in srgb,#1FA3D9 calc(var(--pl-ton) * 100%),#fff)}
+.fakty.t-sin-sil .fakt{background:linear-gradient(180deg,var(--sin-verh),var(--sin-niz));color:#fff}.fakty.t-sin-sil .fakt span{color:rgba(255,255,255,.78)}
+/* плитка «0 минут»: вид задаёт класс у .fakty */
+.fakty.p-chern .glavnyy{background:var(--ink);color:#fff}.fakty.p-chern .glavnyy span{color:#A1A1A6}
+.fakty.p-sin .glavnyy{background:linear-gradient(180deg,var(--sin-verh),var(--sin-niz));color:#fff}.fakty.p-sin .glavnyy span{color:rgba(255,255,255,.78)}
+.knopki{margin-top:var(--plitki-knopka);display:flex;flex-direction:column;align-items:center}
+.glav{display:inline-flex;align-items:center;justify-content:center;height:var(--knopka-vys);background:var(--sin);color:#fff;font-weight:500;font-size:var(--knopka-shrift);padding:0 28px;border-radius:980px;box-shadow:0 6px 18px rgba(47,95,214,.28);transition:background .2s,transform .2s}
+@media (hover:hover){.glav:hover{background:var(--sin-zhat)}}.glav:active{transform:scale(.97)}
+/* «Без правок» под подзаголовком — пометка с галочкой (слово владельца 08.12) */
+.bezpr{display:inline-flex;align-items:center;gap:6px;margin:var(--bp-otst) 0 0;padding:5px 12px 5px 9px;border-radius:980px;background:color-mix(in srgb,var(--sin) calc(var(--bp-ton) * 100%),#fff);color:var(--bp-cvet);font-weight:500;font-size:var(--bp-shrift);line-height:1.2}
+.bezpr svg{flex:none;width:calc(var(--bp-shrift) + 2px);height:calc(var(--bp-shrift) + 2px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* плитки: три чёрные + широкая чёрная плашка «Программа для Mac. Не курс» (слово владельца 08.12) */
+.fakty.chern .fakt{background:var(--pl-chern-fon);color:#fff}.fakty.chern .fakt span{color:var(--pl-chern-podp)}
+/* «~20р» — бежевым Scrapbook, подпись «себестоимость» как у остальных плиток (слово владельца 08.12 11:34, текст — 09.12) */
+.fakty .fakt.bezh b{color:var(--pl-bezh,#F6EEDC)}
+.fakt.shir{grid-column:1/-1;flex-direction:row;gap:6px;min-height:var(--pl-shir-vys)}
+.fakt.shir b{font-size:var(--pl-shir-shrift)}.fakt.shir span{margin:0;font-size:var(--pl-shir-shrift);font-weight:500;letter-spacing:-.035em}
+/* «на прибыль»: один мягкий блик, когда оффер встал на место */
+.pribyl{background:linear-gradient(100deg,var(--ink) 38%,var(--blik-cvet) 50%,var(--ink) 62%) 100% 0 / 260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
+.pribyl.blik{animation:blik var(--blik-t) cubic-bezier(.4,0,.2,1) 1}
+@keyframes blik{from{background-position:100% 0}to{background-position:0 0}}
+.nol.tik{animation:tik .35s cubic-bezier(.3,1.5,.5,1) 1}
+@keyframes tik{50%{transform:scale(1.08)}}
+/* вступление: оффер крупно по центру → уезжает на своё место → появляется остальное (слово владельца 08.12); касание или прокрутка — пропуск */
+.vstup{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:0 var(--pole-ofer);background:var(--fon);pointer-events:auto}
+.vstup h1{margin:0;white-space:nowrap;font-weight:500;font-size:clamp(20px,calc((100vw - 2 * var(--pole-ofer))/12.1),36px);line-height:1.08;letter-spacing:-.05em;text-align:center;transform-origin:50% 50%;opacity:0;transform:scale(var(--vst-masht))}
+.vstup h1 .tiho{color:var(--tihiy)}
+.vstup.poyav h1{opacity:1;transition:opacity .3s ease}
+.vstup.uhod{background:transparent;transition:background var(--vst-poezdka) ease}
+.vstup.uhod h1{transition:transform var(--vst-poezdka) cubic-bezier(.65,0,.25,1)}
+html.vst-idet #ofer{opacity:0}
+html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0}
+.hero>:not(h1),.nav,.nav-pol{transition:opacity .5s ease}
+/* ВРЕМЕННО выключено до компьютерной версии (было min-width:900px) — см. страховку внизу страницы */
+@media (min-width:99999px){.hero{padding-top:72px}.hero h1{font-size:72px;line-height:1.05}.pod{font-size:24px;margin-top:20px}.scena-o{width:420px;margin:40px auto 0}}
+</style>
+<style>
+/* Блок «Как это работает» (слово владельца 08.12): карточка в бежевом из дизайн-системы Scrapbook, внутри — нарисованная панель «Прогресс» из приложения Claude
+   (как на снимках ~/reels-system/assets/sklad/claude-mac/chat-s-progressom*.png): белая панель, серая линия слева, оранжевая
+   точка идёт по шагам, текущий шаг чёрный, остальные серые. Внизу плашка «Без правок». Ручки — --kr-* (подбираются в образце). */
+:root{--kr-verh:0px;--kr-pole:15px;--kr-niz:56px;--kr-radius:28px;--kr-k-pole:26px;--kr-fon:#F6EEDC;--kr-zag-cvet:#2A1D14;--kr-zag-tiho:#9C8B76;--kr-metka-fon:rgba(42,29,20,.07);--kr-metka-cvet:#6B5A48;--kr-metka:13px;--kr-zag:26px;--kr-zag-sp:22px;
+ --kr-ok-fon:#FFFFFF;--kr-ok-radius:20px;--kr-ok-pole:18px;--kr-ok-zag:15px;--kr-str:16px;--kr-str-pole:7px;--kr-pod:13.5px;
+ --kr-seryy:#8E8E93;--kr-tekst:#1D1D1F;--kr-liniya:#D1D1D6;--kr-tochka:#D97757;--kr-start:.3s;--kr-shag:.8s;
+ --kr-bp-otst:22px;--kr-bp-radius:18px;--kr-bp-shrift:16px;--kr-bp-fon:#2F5FD6;--kr-bp-rost:.7s}
+.kr{max-width:680px;margin:var(--kr-verh) auto 0;padding:0 var(--kr-pole) var(--kr-niz)}
+.kr-k{padding:var(--kr-k-pole) 22px;border-radius:var(--kr-radius);background:var(--kr-fon);color:var(--kr-zag-cvet)}
+.kr-m{display:inline-block;margin:0 0 10px;padding:4px 11px;border-radius:980px;background:var(--kr-metka-fon);font-size:var(--kr-metka);font-weight:500;color:var(--kr-metka-cvet)}
+.kr h2{margin:0;font-weight:500;font-size:var(--kr-zag);line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.kr h2 .tiho{color:var(--kr-zag-tiho)}
+.kr-okno{margin-top:var(--kr-zag-sp);padding:var(--kr-ok-pole) var(--kr-ok-pole) calc(var(--kr-ok-pole) - var(--kr-str-pole));border-radius:var(--kr-ok-radius);background:var(--kr-ok-fon);color:var(--kr-tekst);box-shadow:0 1px 2px rgba(42,29,20,.05),0 10px 30px -14px rgba(42,29,20,.18);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.kr-ok-zag{margin:0 0 6px;font-size:var(--kr-ok-zag);font-weight:500;letter-spacing:-.01em}
+.kr-lenta{position:relative;padding-left:24px}
+.kr-lenta::before{content:"";position:absolute;left:4.25px;top:calc(var(--kr-str-pole) + 2px);bottom:calc(var(--kr-str-pole) + 2px);width:1.5px;border-radius:1px;background:var(--kr-liniya)}
+.kr-tochka{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--kr-tochka);opacity:0;transform:translateY(var(--y,0px));transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .25s ease}
+.kr-sp{list-style:none;margin:0;padding:0}
+.kr-sp li{padding:var(--kr-str-pole) 0;font-size:var(--kr-str);line-height:1.3;letter-spacing:-.01em;color:var(--kr-seryy);transition:color .3s ease}
+.kr-sp li small{display:block;margin-top:2px;font-size:var(--kr-pod);line-height:1.3;color:var(--kr-seryy);opacity:.85}
+.kr-sp li.seychas{color:var(--kr-tekst)}
+.kr-bp{margin:var(--kr-bp-otst) 0 0;padding:16px 18px;border-radius:var(--kr-bp-radius);background:var(--kr-bp-fon);font-size:var(--kr-bp-shrift);line-height:1.35;color:#fff}
+.kr-bp b{font-weight:500}
+/* плашка «0 ручных правок» появляется, когда задачник дошёл до последнего шага (слово владельца 08.12 11:06) */
+/* до последнего шага бежевая карточка кончается сразу под задачником; на последнем шаге она плавно вытягивается вниз,
+   и вместе с ней появляется синяя плашка (слово владельца 08.12 11:14). Темп роста — --kr-bp-rost */
+.kr-bp-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--kr-bp-rost) cubic-bezier(.16,1,.3,1)}
+.kr-bp-o:has(.kr-bp.vidna){grid-template-rows:1fr}
+.kr-bp-v{min-height:0;overflow:hidden}
+.kr-bp{opacity:0;transform:translateY(14px) scale(.97);transition:opacity .6s ease .1s,transform var(--kr-bp-rost) cubic-bezier(.16,1,.3,1)}
+.kr-bp.vidna{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.kr-bp-o{grid-template-rows:1fr;transition:none}.kr-bp{opacity:1;transform:none;transition:none}}
+/* Первый шаг «Ты просто снимаешь рилсы» всегда в фокусе: он всё время чёрный и живой, чтобы человек видел — его дело только снимать
+   (слово владельца 09.12). Вид — класс у #kak: p1-net (как остальные шаги), p1-chern (просто чёрный), p1-zapis (мигает точка записи),
+   p1-blik (по тексту бежит блик), p1-dyh (дышит подложка), p1-shtrih (под текстом рисуется черта). Ручки — --kr-p1-*. */
+:root{--kr-p1-temp:1.6s;--kr-p1-cvet:#FF3B30;--kr-p1-blik:#D97757;--kr-p1-podl:#F6EEDC;--kr-p1-ves:400;--kr-p1-tochka:8px}
+.kr:not(.p1-net) .kr-sp li:first-child{color:var(--kr-tekst);font-weight:var(--kr-p1-ves)}
+.kr-p1{position:relative;display:inline-block}
+.kr.p1-zapis .kr-p1::before{content:"";display:inline-block;width:var(--kr-p1-tochka);height:var(--kr-p1-tochka);margin:0 8px 0 0;border-radius:50%;background:var(--kr-p1-cvet);vertical-align:.1em;animation:krP1Zapis var(--kr-p1-temp) ease-in-out infinite}
+@keyframes krP1Zapis{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.75)}}
+.kr.p1-blik .kr-p1{background:linear-gradient(100deg,var(--kr-tekst) 0 38%,var(--kr-p1-blik) 50%,var(--kr-tekst) 62% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:krP1Blik var(--kr-p1-temp) linear infinite}
+@keyframes krP1Blik{0%{background-position:100% 0}70%,100%{background-position:0 0}}
+.kr.p1-dyh .kr-sp li:first-child{position:relative;isolation:isolate}
+.kr.p1-dyh .kr-sp li:first-child::after{content:"";position:absolute;z-index:-1;inset:1px -10px;border-radius:10px;background:var(--kr-p1-podl);animation:krP1Dyh var(--kr-p1-temp) ease-in-out infinite}
+@keyframes krP1Dyh{0%,100%{opacity:.25}50%{opacity:1}}
+.kr.p1-shtrih .kr-p1::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:1px;background:var(--kr-p1-blik);transform-origin:left;animation:krP1Shtrih var(--kr-p1-temp) cubic-bezier(.4,0,.2,1) infinite}
+@keyframes krP1Shtrih{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:1}85%,100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.kr .kr-p1,.kr .kr-p1::before,.kr .kr-p1::after,.kr .kr-sp li:first-child::after{animation:none}.kr.p1-blik .kr-p1{color:var(--kr-tekst);background:none}}
+</style>
+<style>
+/* Блок «Это для тебя, если» (id dk; слово владельца 09.12 19:19, 10.12 06:31) — сразу после «Как это работает». Заголовок на фоне
+   страницы, под ним четыре карточки — каждая продолжает заголовок, от боли к мечте. Строки фраз — ровно как поставлены (шрифт сам
+   ужимается, если строка не влезает). Пять анимаций на выбор (класс у #dk): an-stopka — стопка при листании, an-koloda — колода,
+   an-lenta — лента вбок (блок встаёт по центру экрана, листание вниз двигает ленту вбок, пока не дойдёт до последней карточки), an-veer — веер, an-raskl — раскладка из пачки. Цвета: cv-raz — у каждой карточки свои, cv-chern — все как
+   первая. Без движения (настройка «уменьшить движение») — просто столбик карточек. Смыслы — smysly/smysly.md, текст —
+   sait/teksty/dlya-kogo.md. Ручки — --dk-* (в образце). */
+:root{--dk-verh:0px;--dk-pole:15px;--dk-niz:56px;--dk-radius:28px;--dk-k-verh:30px;--dk-k-bok:20px;--dk-fon:#000000;--dk-zazor:10px;
+ --dk-zag:28px;--dk-zag-ves:450;--dk-zag-cvet:#6E6E73;--dk-zag-bukv:-.03em;--dk-zag-otst:16px;
+ --dk-fraza:20px;--dk-fraza-ves:350;--dk-fraza-yark-ves:350;--dk-fraza-str:1.01;--dk-fraza-bukv:0em;--dk-fraza-cvet:#AEAEB2;--dk-fraza-yark:#F6EEDC;
+ --dk-c1-fon:#000000;--dk-c1-tx:#AEAEB2;--dk-c1-ya:#F6EEDC;--dk-c2-fon:#2A1D14;--dk-c2-tx:#9C8B76;--dk-c2-ya:#F6EEDC;
+ --dk-c3-fon:#F6EEDC;--dk-c3-tx:#6B5A48;--dk-c3-ya:#2A1D14;--dk-c4-fon:#2F5FD6;--dk-c4-tx:#A9C1FF;--dk-c4-ya:#FFFFFF;
+ --dk-st-verh:90px;--dk-st-shag:9px;--dk-st-put:260px;--dk-st-mash:.92;--dk-st-temno:.35;
+ --dk-ko-verh:120px;--dk-ko-sdvig:12px;--dk-ko-ugol:3;--dk-ko-put:70;--dk-ko-vylet:.6;
+ --dk-le-kraj:28px;--dk-le-zazor:12px;--dk-le-ugol:3;--dk-le-mash:.92;--dk-le-put:1;--dk-le-pauza:.3;
+ --dk-ve-sdvig:64px;--dk-ve-ugol:4;--dk-ve-sek:3;
+ --dk-ra-nahl:10px;--dk-ra-ugol:1.5;--dk-ra-sek:.9;--dk-ra-shag:.12}
+.dk{max-width:680px;margin:var(--dk-verh) auto 0;padding:0 var(--dk-pole) var(--dk-niz)}
+.dk h2{margin:0 0 var(--dk-zag-otst);font-weight:var(--dk-zag-ves);font-size:var(--dk-zag);line-height:1.1;letter-spacing:var(--dk-zag-bukv);color:var(--dk-zag-cvet)}
+.dk.dz-c h2{text-align:center}.dk.dz-l h2{text-align:left}
+/* край карточки — внутри слоя (прозрачная рамка 1px, фон только под содержимым): при наклоне и движении край гладкий, без лесенки */
+.dk-k{position:relative;display:flex;flex-direction:column;justify-content:center;background:var(--kf,var(--dk-fon));background-clip:padding-box;border:1px solid transparent;border-radius:var(--dk-radius);padding:calc(var(--dk-k-verh) - 1px) calc(var(--dk-k-bok) - 1px);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.dk-k::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#000;opacity:var(--t,0);pointer-events:none}
+.dk-k+.dk-k{margin-top:var(--dk-zazor)}
+.dk-fraza{margin:0;white-space:nowrap;font-weight:var(--dk-fraza-ves);font-size:var(--dk-fraza);line-height:var(--dk-fraza-str);letter-spacing:var(--dk-fraza-bukv);color:var(--kt,var(--dk-fraza-cvet))}
+.dk.df-c .dk-fraza{text-align:center}.dk.df-l .dk-fraza{text-align:left}
+.dk-fraza .yark{color:var(--ky,var(--dk-fraza-yark));font-weight:var(--dk-fraza-yark-ves)}
+.dk.cv-raz .dk-k1{--kf:var(--dk-c1-fon);--kt:var(--dk-c1-tx);--ky:var(--dk-c1-ya)}
+.dk.cv-raz .dk-k2{--kf:var(--dk-c2-fon);--kt:var(--dk-c2-tx);--ky:var(--dk-c2-ya)}
+.dk.cv-raz .dk-k3{--kf:var(--dk-c3-fon);--kt:var(--dk-c3-tx);--ky:var(--dk-c3-ya)}
+.dk.cv-raz .dk-k4{--kf:var(--dk-c4-fon);--kt:var(--dk-c4-tx);--ky:var(--dk-c4-ya)}
+/* 1. стопка: карточка прилипает к верху, следующая наезжает, предыдущая уходит вглубь (меньше и темнее) */
+.dk.dk-js.an-stopka .dk-k{position:sticky;top:calc(var(--dk-st-verh) + var(--i) * var(--dk-st-shag));transform-origin:50% 0}
+.dk.dk-js.an-stopka .dk-k+.dk-k{margin-top:var(--dk-st-put)}
+/* 2. колода и 4. веер: карточки лежат друг на друге, высота — по самой высокой (--dk-vys считает скрипт) */
+.dk.dk-js.an-koloda .dk-pin{position:sticky;top:var(--dk-ko-verh)}
+.dk.dk-js.an-lenta .dk-lip{position:sticky}
+.dk.dk-js.an-veer .dk-pin{position:relative}
+.dk.dk-js.an-koloda .dk-k,.dk.dk-js.an-veer .dk-k{position:absolute;top:0;left:0;right:0;margin:0;min-height:var(--dk-vys,0px)}
+.dk.dk-js.an-koloda .dk-k{transform-origin:50% 100%}
+.dk.dk-js.an-veer .dk-k{cursor:pointer;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+/* 3. лента вбок: блок (заголовок, карточки, точки) встаёт по центру экрана и стоит; листание вниз двигает ленту влево, пока не
+   покажется последняя карточка, — потом сайт листается дальше. Положение ленты считает скрипт (translateX у .dk-pin). */
+.dk.dk-js.an-lenta .dk-pin{display:flex;align-items:stretch;gap:var(--dk-le-zazor);margin:0 calc(-1 * var(--dk-pole));padding:12px calc(var(--dk-pole) + var(--dk-le-kraj));will-change:transform}
+.dk.dk-js.an-lenta .dk-k{flex:0 0 100%;margin:0;will-change:transform}
+/* iPhone и Safari: лента едет шагами — листание только выбирает карточку, сам переезд плавно рисует браузер (переход transform),
+   поэтому движение всегда ровное, даже когда телефон листает быстрее, чем успевает скрипт */
+:root{--dk-le-sek:.6s}
+.dk-pin.le-shagi,.dk-pin.le-shagi .dk-k{transition:transform var(--dk-le-sek) cubic-bezier(.22,.8,.2,1)}
+/* опыт 10.12 (ссылка ?lenta=palec): лента пальцем вбок — родная прокрутка телефона, как карусель в Инстаграме: один свайп —
+   одна карточка (scroll-snap-stop: always), ровно за пальцем, панели Safari на неё не влияют; наклон и уменьшение соседей
+   рисует сам браузер (анимация от положения карточки в ленте) */
+.dk{--pm:var(--dk-le-mash);--pu:calc(var(--dk-le-ugol) * 1deg)}
+.dk.dk-js.an-lenta.le-palec .dk-lip{position:static}
+.dk.dk-js.an-lenta.le-palec .dk-pin{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding-right:0;will-change:auto}
+.dk.le-palec .dk-pin::-webkit-scrollbar{display:none}
+.dk.dk-js.an-lenta.le-palec .dk-pin::after{content:"";flex:0 0 max(1px,calc(var(--dk-pole) + var(--dk-le-kraj) - var(--dk-le-zazor)))}
+.dk.dk-js.an-lenta.le-palec .dk-k{flex:0 0 calc(100% - var(--dk-pole) - var(--dk-le-kraj));scroll-snap-align:center;scroll-snap-stop:always;will-change:auto}
+@supports (animation-timeline: view(inline)) {.dk.dk-js.an-lenta.le-palec .dk-k{animation:dkPal 1s linear both;animation-timeline:view(inline)}}
+@keyframes dkPal{0%{transform:scale(var(--pm)) rotate(var(--pu))}50%{transform:none}100%{transform:scale(var(--pm)) rotate(calc(-1 * var(--pu)))}}
+/* подсказка «листай вбок»: при первом появлении лента один раз слегка кивает влево */
+.dk-pin.le-kivok{animation:dkKivok .9s cubic-bezier(.3,.7,.3,1) .25s}
+@keyframes dkKivok{0%,100%{translate:0 0}45%{translate:-34px 0}}
+/* опыт 10.12 (ссылка ?lenta=verh): лента от листания вниз, но мерка — от ВЕРХНЕГО края экрана (невидимая метка в блоке): когда
+   Safari прячет и показывает нижнюю панель, мерка не меняется, лента не прыгает */
+.dk.le-verh .dk-scena{position:relative;timeline-scope:--dkLe}
+.dk-metka{display:none}
+.dk.le-verh .dk-metka{display:block;position:absolute;left:0;width:1px;opacity:0;pointer-events:none;view-timeline:--dkLe block}
+.dk-tochki{display:none;justify-content:center;gap:2px;margin-top:4px}
+.dk.dk-js.an-lenta .dk-tochki{display:flex}
+.dk-tochki button{width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dk-tochki button::before{content:"";width:7px;height:7px;border-radius:4px;background:#C7C7CC;transition:width .3s ease,background .3s ease}
+.dk-tochki button.on::before{width:18px;background:#1D1D1F}
+/* 5. раскладка: пачка разъезжается в столбик, карточки чуть внахлёст и под углом */
+.dk.dk-js.an-raskl .dk-k+.dk-k{margin-top:calc(var(--dk-zazor) - var(--dk-ra-nahl))}
+</style>
+<style>
+/* Блок «А что по стилю?» (слово владельца 08.12 10:10) — сразу после «Как это работает»: заголовок, строка и живая анимация
+   (сцена sait/demo-stil — своя копия приёмов заготовки «Claude сам монтирует», систему монтажа не меняем): готовые анимации
+   во вкладке «Сцены» и новая, сделанная по просьбе в чате. Ручки — --sv-* (подбираются в образце). */
+:root{--sv-verh:0px;--sv-pole:15px;--sv-niz:56px;--sv-zag:28px;--sv-str:17px;--sv-zag-str:12px;--sv-str-an:24px;--sv-radius:28px;--sv-an-kn:20px;--sv-kn-fon:#F6EEDC;--sv-kn-tekst:#1D1D1F}
+.sv{max-width:680px;margin:var(--sv-verh) auto 0;padding:0 var(--sv-pole) var(--sv-niz);text-align:center}
+.sv h2{margin:0;font-weight:500;font-size:var(--sv-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.sv p{margin:var(--sv-zag-str) auto 0;max-width:30em;font-size:var(--sv-str);line-height:1.4;color:var(--seryy);text-wrap:balance}
+/* кнопка под анимацией — бежевая с чёрным текстом, открывает окно брони; текст «Занять место», как у всех кнопок брони (слово владельца 08.12 11:20, текст — 09.12) */
+.sv .kn{margin-top:var(--sv-an-kn);background:var(--sv-kn-fon);color:var(--sv-kn-tekst)}
+@media (hover:hover){.sv .kn:hover{background:color-mix(in srgb,var(--sv-kn-fon) 92%,#000)}}
+.sv-an{margin-top:var(--sv-str-an);width:100%;aspect-ratio:9/16;overflow:hidden;contain:paint;border-radius:var(--sv-radius);clip-path:inset(0 round var(--sv-radius));background:var(--scena-fon,#F5F5F7)}
+</style>
+<style>
+/* Блок «Reels не залетел?» (слово владельца 09.12 13:07, доводка 13:46) — сразу после «А что по стилю?», перед «Сколько ты теряешь».
+   Бежевая карточка Scrapbook: сверху весь текст одним крупным шрифтом, как оффер, по центру; каждое слово — своим цветом
+   (строка --zl-slova: номер цвета 1…4 по порядку слов, цвета --zl-c1…--zl-c4); переносы — как в тексте. Под текстом — анимация
+   на том же бежевом, до краёв карточки, низ кадра обрезан (видно --zl-vys из --zl-kadr). Анимация — demo-zl/zl.js.
+   Ручки — --zl-* (подбираются в образце). */
+:root{--zl-verh:0px;--zl-pole:15px;--zl-niz:56px;--zl-radius:28px;--zl-k-verh:26px;--zl-k-bok:29px;--zl-fon:#F6EEDC;
+ --zl-zag-k:1;--zl-str-an:26px;--zl-vys:128;--zl-kadr:150;--zl-sdvig:0;
+ --zl-c1:#1D1D1F;--zl-c2:#9C8B76;--zl-c3:#2F5FD6;--zl-c4:#D97757;--zl-chern-fon:#000000;--zl-ch1:#FFFFFF;--zl-ch2:#8E8E93;--zl-ch3:#5E8BFF;--zl-ch4:#F6EEDC;--zl-slova:"2 2 2 4 4 4 4 4 2 2 2 2 4 4";
+ --zl-temp:1.25;--zl-shir:700;--zl-naklon:1;--zl-blizko:1.45;--zl-podlet:1.6;--zl-perevorot:.45;--zl-temno:.62;--zl-tekst0:66;--zl-pauza:1.4;--zl-ten:.28;
+ --zl-ryvok:1.6;--zl-stop:.75;--zl-ostanovok:4;--zl-telo:#1F1B18}
+.zl{max-width:680px;margin:var(--zl-verh) auto 0;padding:0 var(--zl-pole) var(--zl-niz)}
+.zl-k{padding:var(--zl-k-verh) var(--zl-k-bok) 0;border-radius:var(--zl-radius);background:var(--zl-fon-t,var(--zl-fon));overflow:hidden;clip-path:inset(0 round var(--zl-radius));text-align:center}
+.zl h2{margin:0;font-weight:500;font-size:calc(clamp(20px,calc((100vw - 2 * var(--pole-ofer))/12.1),36px) * var(--zl-zag-k));line-height:1.08;letter-spacing:-.05em;color:var(--zl-c1)}
+.zl .zl-c1{color:var(--zl-c1)}.zl .zl-c2{color:var(--zl-c2)}.zl .zl-c3{color:var(--zl-c3)}.zl .zl-c4{color:var(--zl-c4)}
+.zl-an{position:relative;margin:var(--zl-str-an) calc(-1 * var(--zl-k-bok)) 0;aspect-ratio:100 / var(--zl-vys);overflow:hidden;contain:paint;background:var(--zl-fon-a,var(--zl-fon))}
+/* фон блока (слово владельца 09.12 14:27 — чёрный под текстом): zl-chern — чёрный целиком, zl-chern-verh — чёрный под текстом,
+   анимация на бежевом; без класса — бежевый. На чёрном слова берут свои цвета --zl-ch1…--zl-ch4 (по тем же номерам) */
+.zl.zl-chern,.zl.zl-chern-verh{--zl-fon-t:var(--zl-chern-fon)}
+.zl.zl-chern{--zl-fon-a:var(--zl-chern-fon)}
+.zl.zl-chern h2,.zl.zl-chern-verh h2{color:var(--zl-ch1)}
+.zl.zl-chern .zl-c1,.zl.zl-chern-verh .zl-c1{color:var(--zl-ch1)}.zl.zl-chern .zl-c2,.zl.zl-chern-verh .zl-c2{color:var(--zl-ch2)}
+.zl.zl-chern .zl-c3,.zl.zl-chern-verh .zl-c3{color:var(--zl-ch3)}.zl.zl-chern .zl-c4,.zl.zl-chern-verh .zl-c4{color:var(--zl-ch4)}
+@media (min-width:600px){.zl h2{font-size:calc((430px - 2 * var(--pole-ofer))/12.1 * var(--zl-zag-k))}}
+</style>
+<style>
+/* «Себестоимость 1 Reels ~20р» (слово владельца 09.12 16:29, вид — 16:37): маленький чёрный блок сразу после «Reels не залетел?» —
+   одна строка чёрным; не влезает — шрифт сам чуть уменьшается, строка не ломается. Тексты — sait/teksty/sebestoimost.md.
+   Ручки — --sb-* (подбираются в образце). */
+:root{--sb-verh:-45px;--sb-niz:56px;--sb-pole:15px;--sb-k-pole:20px;--sb-k-bok:18px;--sb-radius:22px;--sb-fon:#000000;--sb-cvet:#FFFFFF;--sb-cvet-cifra:#A9C1FF;--sb-shrift:16px;--sb-ves:400}
+.sb{max-width:680px;margin:var(--sb-verh) auto 0;padding:0 var(--sb-pole) var(--sb-niz)}
+.sb-k{padding:var(--sb-k-pole) var(--sb-k-bok);border-radius:var(--sb-radius);background:var(--sb-fon);text-align:center}
+.sb p{margin:0;white-space:nowrap;font-size:var(--sb-shrift);font-weight:var(--sb-ves);line-height:1.2;letter-spacing:-.02em;color:var(--sb-cvet)}
+.sb p b{font-weight:inherit;color:var(--sb-cvet-cifra)}
+</style>
+<style>
+/* Блок 2 «Сколько ты теряешь на монтаже» — один блок вместо двух (слово владельца 07.12 16:58): таблица «Было → Стало» с цифрами
+   самого человека, итог экономии и ползунки. Строки появляются по очереди: «было» зачёркивается, «стало» проявляется; ползунки меняют
+   цифры прямо в строках и в итоге. Тексты — sait/teksty/blok2-bylo-stalo.md, цифры по умолчанию — smysly/fakty.json.
+   Размеры, цвета, темп — переменные :root, варианты — классы у .vs (polz-srazu / polz-skryt — ползунки сразу или под кнопкой). */
+.vs{max-width:680px;margin:0 auto;padding:var(--bs-verh) var(--bs-pole) var(--bs-niz);text-align:center}
+.vs h2{margin:0;font-weight:500;font-size:var(--bs-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.vs-per{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:360px;margin:var(--bs-zag-per) auto 0;padding:3px;background:rgba(29,29,31,.07);border-radius:var(--bs-per-radius)}
+.vs-per button{font:inherit;font-size:var(--bs-per-shrift);font-weight:500;height:calc(var(--bs-per-vys) - 6px);padding:0 8px;border:0;background:transparent;color:var(--seryy);border-radius:calc(var(--bs-per-radius) - 3px);cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,box-shadow .25s}
+.vs-per button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(29,29,31,.12)}
+.vs-k{background:#fff;border-radius:var(--vs-radius);box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06);text-align:left}
+.vs-t{margin-top:var(--bs-per-ryady);padding:var(--vs-k-pole)}
+/* шапка таблицы: две колонки */
+.vs-sh,.vs-dv{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);column-gap:var(--vs-kol-zazor)}
+.vs-sh{padding-bottom:6px;align-items:center}
+.vs-sh b{justify-self:start;padding:4px 11px;border-radius:980px;font-weight:500;font-size:var(--vs-shapka);line-height:1.2;background:rgba(29,29,31,.06);color:var(--seryy)}
+.vs-sh b:last-child{grid-column:3;background:color-mix(in srgb,var(--sin) 11%,#fff);color:var(--bs-rez-cvet)}
+.vs-r{--z:calc(var(--bs-start) + var(--i) * var(--bs-shag));--zch:calc(var(--z) + var(--bs-pauza));--zrez:calc(var(--zch) + var(--bs-cherk) * .7);
+ padding:var(--vs-r-zazor) 0;border-top:1px solid rgba(29,29,31,.06);opacity:0;transform:translateY(10px)}
+.vs-r:first-child{border-top:0}
+.vs-str{align-self:center;justify-self:center;width:14px;height:14px;color:#C7C7CC;opacity:0;transform:translateX(-4px)}
+.vs.igraet .vs-str{opacity:1;transform:none;transition:opacity .4s ease var(--zch),transform .5s cubic-bezier(.2,.8,.2,1) var(--zch)}
+.vs-m{margin-bottom:3px;font-size:var(--vs-metka);color:var(--tihiy)}
+.vs-dv{align-items:baseline}
+.vs-b{font-size:var(--vs-bol);line-height:1.25;color:var(--bs-bol-cvet)}
+/* «было» зачёркивается по каждой строке (слово владельца 08.12 11:06): текст лежит строчным куском внутри абзаца — плитка держит абзац по центру */
+.vs-bt{margin:0}
+/* тонкая линия зачёркивания — и на словах в две строки */
+.vs-b span{background:linear-gradient(var(--bs-linia-cvet),var(--bs-linia-cvet)) 0 56% / 0% var(--vs-linia) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 2px;margin:0 -2px}
+.vs-s{font-size:var(--vs-rez);font-weight:500;line-height:1.2;letter-spacing:-.02em;color:var(--bs-rez-cvet);opacity:0;transform:translateY(5px);filter:blur(3px)}
+.vs.igraet .vs-r{opacity:1;transform:none;transition:opacity var(--bs-poyav) ease var(--z),transform var(--bs-poyav) cubic-bezier(.2,.8,.2,1) var(--z)}
+.vs.igraet .vs-b{color:var(--bs-bol-posle);transition:color var(--bs-cherk) ease var(--zch)}
+.vs.igraet .vs-b span{background-size:100% var(--vs-linia);transition:background-size var(--bs-cherk) cubic-bezier(.6,0,.25,1) var(--zch)}
+.vs.igraet .vs-s{opacity:1;transform:none;filter:none;transition:opacity var(--bs-rez-t) ease var(--zrez),transform var(--bs-rez-t) cubic-bezier(.2,.8,.2,1) var(--zrez),filter var(--bs-rez-t) ease var(--zrez)}
+/* фон всего блока — светлый оттенок синего (слово владельца 08.12: фон меняется по блокам) */
+/* вид сравнения «плитками» (слово владельца 08.12): в каждой строке слева плитка «сейчас», справа — «с Рилсомётом» */
+:root{--vs-pt-zazor:8px;--vs-pt-radius:14px;--vs-pt-pole:12px;--vs-pt-vys:58px;--vs-pt-fon-b:#F5F5F7;--vs-pt-fon-s:#EAF0FD}
+.vs.vid-plitki .vs-sh,.vs.vid-plitki .vs-dv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--vs-pt-zazor)}
+.vs.vid-plitki .vs-sh b:last-child{grid-column:2}
+.vs.vid-plitki .vs-str{display:none}
+.vs.vid-plitki .vs-r{padding:calc(var(--vs-pt-zazor) / 2) 0;border-top:0}
+.vs.vid-plitki .vs-m{margin:0 2px 5px}
+.vs.vid-plitki .vs-dv{align-items:stretch}
+.vs.vid-plitki .vs-b,.vs.vid-plitki .vs-s{display:flex;align-items:center;min-height:var(--vs-pt-vys);padding:var(--vs-pt-pole);border-radius:var(--vs-pt-radius)}
+.vs.vid-plitki .vs-b{background:var(--vs-pt-fon-b)}
+.vs.vid-plitki .vs-s{background:var(--vs-pt-fon-s)}
+/* вид сравнения «как Что ты получаешь» (слово владельца 08.12): каждая строка — подпись и две плитки того же вида,
+   что был итог «Что ты получаешь» (сам итог убран 08.12): слева чёрная «Сам» с зачёркнутым, справа синяя «Рилсомёт» */
+.vs.vid-chern .vs-sh,.vs.vid-chern .vs-dv{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--vs-pl-zazor)}
+.vs.vid-chern .vs-sh b{justify-self:center}.vs.vid-chern .vs-sh b:last-child{grid-column:2}
+.vs.vid-chern .vs-str{display:none}
+.vs.vid-chern .vs-r{padding:calc(var(--vs-pl-zazor) / 2) 0;border-top:0}
+.vs.vid-chern .vs-m{margin:6px 2px 7px;text-align:left}
+.vs.vid-chern .vs-dv{align-items:stretch;overflow:clip;overflow-clip-margin:2px}
+.vs.vid-chern .vs-b,.vs.vid-chern .vs-s{display:flex;align-items:center;justify-content:center;text-align:center;min-height:var(--vs-ch-vys);padding:var(--vs-pl-pole) 8px;border-radius:calc(var(--vs-radius) - 8px);
+ font-weight:500;font-size:var(--vs-ch-zn);line-height:1.15;letter-spacing:-.02em}
+.vs.vid-chern .vs-b,.vs.vid-chern.igraet .vs-b{background:var(--vs-pl-fon);color:var(--vs-pl-podp)}
+.vs.vid-chern .vs-s{background:var(--vs-pl2-fon);color:var(--vs-pl2-tekst)}
+/* в строке «Сам» въезжает слева, следом «Рилсомёт» — справа (слово владельца 08.12 09:06) */
+.vs.vid-chern .vs-b{opacity:0;transform:translateX(calc(-1 * var(--vs-ch-vyezd)))}.vs.vid-chern .vs-s{transform:translateX(var(--vs-ch-vyezd))}
+.vs.vid-chern.igraet .vs-b{opacity:1;transform:none;transition:opacity var(--bs-poyav) ease var(--z),transform var(--bs-poyav) cubic-bezier(.16,1,.3,1) var(--z),color var(--bs-cherk) ease var(--zch)}
+.vs.vid-chern.igraet .vs-s{opacity:1;transform:none;filter:none;transition:opacity var(--bs-rez-t) ease var(--zrez),transform var(--bs-rez-t) cubic-bezier(.16,1,.3,1) var(--zrez),filter var(--bs-rez-t) ease var(--zrez)}
+:root{--vs-ch-zn:18px;--vs-ch-vys:64px;--vs-ch-vyezd:28px}
+/* «Итого» под сравнением — во сколько раз больше охвата и прибыли, число из калькулятора (слово владельца 08.12 09:11) */
+:root{--vs-itogo:22px;--vs-itogo-otst:28px}
+/* строки «Итого» заданы переносами — ромбом, одинаково в Safari и Chrome (у Safari своё «выравнивание строк», замечание владельца 08.12) */
+.vs-itogo{margin:var(--vs-itogo-otst) 6px 0;font-weight:500;font-size:var(--vs-itogo);line-height:1.2;letter-spacing:-.03em;color:var(--ink);text-align:center;text-wrap:wrap}
+.vs-itogo span{color:var(--sin);white-space:nowrap}
+/* «ни минуты» — тем же тихим цветом, что «Забудь про монтаж» в оффере (слово владельца 08.12 11:23) */
+.vs-itogo .tiho{font-style:normal;color:var(--tihiy)}
+.vs-fon{background:var(--bs-blok-fon);padding-top:var(--bs-fon-verh);margin-bottom:var(--bs-fon-niz)}
+/* ползунки: сразу или под кнопкой «Посчитай по своим цифрам» */
+.vs-otkr{display:none;outline:none;-webkit-user-select:none;user-select:none;align-items:center;justify-content:center;gap:8px;margin:var(--vs-k-polz) auto 0;height:44px;padding:0 6px;border:0;background:transparent;color:var(--sin);font:500 16px Stolzl,system-ui,sans-serif;cursor:pointer}
+.vs-otkr svg{flex:none;width:20px;height:20px;color:var(--sin)}
+.vs-otkr span{flex:none}
+.vs-otkr i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:transparent;font-style:normal;color:var(--sin);transition:transform .35s cubic-bezier(.3,.8,.3,1)}
+.vs.polz-skryt .vs-otkr{display:flex}.vs.polz-skryt.otkryto .vs-otkr i{transform:rotate(180deg)}
+.vs-pw{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s cubic-bezier(.2,.9,.25,1)}
+.vs.polz-skryt .vs-pw{grid-template-rows:0fr}.vs.polz-skryt.otkryto .vs-pw{grid-template-rows:1fr}
+.vs-pw>div{overflow:hidden}
+.vs-p{margin-top:var(--vs-k-polz);padding:var(--kl-k-pole);display:flex;flex-direction:column;gap:var(--kl-polz-zazor)}
+.kl-r{display:grid;grid-template-columns:1fr auto;align-items:baseline;row-gap:8px}
+.kl-l{font-size:var(--kl-l);color:var(--seryy)}
+.kl-v{font-weight:500;font-size:var(--kl-v);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kl-r input{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.kl-r input::-webkit-slider-runnable-track{height:var(--kl-trek);border-radius:var(--kl-trek);background:linear-gradient(90deg,var(--sin) var(--p),rgba(29,29,31,.1) var(--p))}
+.kl-r input::-moz-range-track{height:var(--kl-trek);border-radius:var(--kl-trek);background:linear-gradient(90deg,var(--sin) var(--p),rgba(29,29,31,.1) var(--p))}
+.kl-r input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--kl-ruchka);height:var(--kl-ruchka);margin-top:calc((var(--kl-trek) - var(--kl-ruchka)) / 2);border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.18)}
+.kl-r input::-moz-range-thumb{width:var(--kl-ruchka);height:var(--kl-ruchka);border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.18)}
+.vs-sn{margin:14px 12px 0;font-size:var(--kl-sn);line-height:1.35;color:var(--tihiy);text-align:center}
+@media (prefers-reduced-motion:reduce){.vs-r,.vs-s,.vs.vid-chern .vs-b,.vs.vid-chern .vs-s{opacity:1;transform:none;filter:none}.vs-b span{background-size:100% var(--vs-linia)}}
+</style>
+<style>
+/* Блок «Что нужно для работы» — тексты sait/teksty/chto-nuzhno.md; размеры и цвета — переменные --n-* в :root, вид — класс у .nz (v-chern / v-belye / v-golubye) */
+/* фон блока «Что нужно для работы» — бежевый Scrapbook (слово владельца 08.12) */
+:root{--n-fon-bloka:#F6EEDC;--n-r-zazor:8px;--n-r-radius:18px;--n-r-vys:84px;--n-r-pole-pl:14px;--n-r-znachok:26px;--n-r-zn-sl:8px;--n-r-slovo:13.5px}
+/* раскладка плиток — класс у .nz: r-dve (две строки по две) / r-ryad (все четыре в одну строку, слово владельца 08.12 11:14); ручки строки — --n-r-* */
+.nz.r-ryad .nz-s{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--n-r-zazor)}
+.nz.r-ryad .nz-p{min-height:var(--n-r-vys);padding:var(--n-r-pole-pl) 2px;border-radius:var(--n-r-radius)}
+.nz.r-ryad .nz-p svg{width:var(--n-r-znachok);height:var(--n-r-znachok);margin-bottom:var(--n-r-zn-sl)}
+.nz.r-ryad .nz-p b{font-size:var(--n-r-slovo);letter-spacing:-.02em;white-space:nowrap}
+/* блок — бежевая карточка, как «Как это работает»; сверху минус пустота над буквами — на глаз отступы равные */
+.nz{width:calc(100% - 2 * var(--n-pole));max-width:650px;margin:var(--n-verh) auto var(--n-niz);padding:calc(var(--n-otst-verh) - .22 * var(--n-zag)) var(--n-k-pole) var(--n-otst-niz);text-align:center;background:var(--n-fon-bloka);border-radius:var(--n-k-radius)}
+.nz h2{margin:0;font-weight:500;font-size:var(--n-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.nz-s{display:grid;grid-template-columns:1fr 1fr;gap:var(--n-zazor);margin-top:var(--n-otst)}
+.nz-p{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--n-vys);padding:var(--n-pole-pl) 10px;border-radius:var(--n-radius);overflow:hidden;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--n-pl-fon) 88%,#fff) 0%,var(--n-pl-fon) 55%);color:var(--n-pl-tekst);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 .5px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.08),0 12px 28px -10px rgba(0,0,0,.35)}
+.nz-p::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.08),transparent 60%);pointer-events:none}
+.nz-p svg{width:var(--n-znachok);height:var(--n-znachok);margin-bottom:var(--n-zn-sl);color:var(--n-zn-cvet);fill:none;stroke:currentColor;stroke-width:var(--n-zn-tolsh);stroke-linecap:round;stroke-linejoin:round}
+.nz-p svg .z{fill:currentColor;stroke:none}
+.nz-p b{font-weight:500;font-size:var(--n-slovo);line-height:1.1;letter-spacing:-.03em}
+/* строка под значками (слово владельца 09.12 17:08): как всё начнётся после оплаты. Ручки — --n-tx-* */
+:root{--n-tx-otst:24px;--n-tx:15px;--n-tx-cvet:#6B5A48}
+.nz-tx{margin:var(--n-tx-otst) auto 0;font-size:var(--n-tx);line-height:1.35;color:var(--n-tx-cvet);white-space:nowrap;text-wrap:nowrap}
+/* строки — ровно там, где поставлен перенос; не влезает — шрифт сам чуть уменьшается (скрипт у блока) */
+.nz.v-belye .nz-p{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06)}
+.nz.v-belye .nz-p::after{display:none}
+.nz.v-belye .nz-p svg{color:var(--sin)}
+.nz.v-golubye .nz-p{background:color-mix(in srgb,var(--sin) calc(var(--n-ton) * 100%),#fff);color:var(--ink);box-shadow:none}
+.nz.v-golubye .nz-p::after{display:none}
+.nz.v-golubye .nz-p svg{color:var(--sin)}
+</style>
+<style>
+/* Финальный призыв и окно брони — тексты sait/teksty/bron.md; размеры — --fb-* (блок) и --f-* (окно) в :root;
+   вид блока — класс у .fin (v-tem / v-svet). Любая кнопка «Занять место» на сайте открывает окно; закрытие — то же движение обратно.
+   Заявка пока никуда не уходит: отправку подключаем на этапе «Заявки и закон». */
+.fin{max-width:680px;margin:0 auto;padding:var(--fb-verh) var(--fb-pole) var(--fb-niz)}
+.fin-k{padding:var(--fb-k-pole) 22px;border-radius:var(--fb-radius);background:#fff;color:var(--ink);text-align:center;box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06)}
+.fin h2{margin:0;font-weight:500;font-size:var(--fb-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
+.fin h2 span,.fin h2 small{display:block}
+.fin h2.fz-a{white-space:nowrap;text-wrap:nowrap}
+/* три раскладки заголовка — класс у .fin: r-a (лесенка), r-b (тихий ввод + крупный вывод), r-c (крупная боль + тихий вывод) */
+.fin h2.fz-b,.fin h2.fz-c{display:none}
+.fin.r-b h2.fz-a,.fin.r-c h2.fz-a{display:none}.fin.r-b h2.fz-b,.fin.r-c h2.fz-c{display:block}
+.fin .fz-a .tiho{color:var(--tihiy)}
+/* «на прибыль» в призыве — непрозрачное, полный цвет текста карточки (слово владельца 08.12) */
+.fin .fz-a .tiho .yark{display:inline;color:var(--ink)}.fin.v-tem .fz-a .tiho .yark,.fin.v-sin .fz-a .tiho .yark,.fin.v-ekran .fz-a .tiho .yark,.fin.v-noch .fz-a .tiho .yark{color:#fff}.fin.v-bezh .fz-a .tiho .yark{color:#2A1D14}
+.fin .fz-a .gl{margin-top:var(--fb-zag-zag)}
+.fin .fz-b small{font-weight:400;font-size:var(--fb-str);line-height:1.4;letter-spacing:0;color:var(--seryy)}
+.fin .fz-b span{margin-top:var(--fb-zag-zag);font-size:calc(var(--fb-zag) * 1.3);line-height:1.05;letter-spacing:-.04em}
+.fin .fz-c small{margin-top:var(--fb-zag-zag);font-size:calc(var(--fb-zag) * .8);color:var(--sin)}
+.fin.v-tem .fz-a .tiho,.fin.v-tem .fz-b small{color:#86868B}
+.fin p{margin:var(--fb-zag-str) 0 0;font-size:var(--fb-str);line-height:1.35;color:var(--seryy)}
+.fin .kn{margin-top:var(--fb-str-kn)}
+.fin.v-tem .fin-k{background:var(--fb-fon);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 28px -10px rgba(0,0,0,.35)}
+.fin.v-tem p{color:#A1A1A6}
+/* Яркие виды призыва (слово владельца 08.12: блок брони должен явно выделяться) — класс у .fin:
+   v-sin — синяя карточка со светом сверху; v-noch — чёрная со свечением и пульсом кнопки;
+   v-bezh — бежевая Scrapbook с тёмной кнопкой; v-ekran — синий блок во весь экран. */
+.fin.v-sin .fin-k,.fin.v-ekran .fin-k{background:radial-gradient(130% 90% at 50% 0%,#6E95F7 0%,#2F5FD6 55%,#1E43A8 100%);color:#fff;box-shadow:0 26px 50px -20px rgba(47,95,214,.65)}
+.fin.v-sin .fz-a .tiho,.fin.v-sin .fz-b small,.fin.v-ekran .fz-a .tiho,.fin.v-ekran .fz-b small{color:rgba(255,255,255,.7)}
+.fin.v-sin .fz-c small,.fin.v-ekran .fz-c small{color:#fff}
+.fin.v-sin p,.fin.v-ekran p{color:rgba(255,255,255,.82)}
+.fin.v-sin .kn,.fin.v-ekran .kn{background:#fff;color:var(--sin)}@media (hover:hover){.fin.v-sin .kn:hover,.fin.v-ekran .kn:hover{background:#EEF2FC}}
+.fin.v-noch .fin-k{position:relative;overflow:hidden;isolation:isolate;background:#05060A;color:#fff;box-shadow:0 26px 50px -20px rgba(20,30,70,.6)}
+.fin.v-noch .fin-k::before{content:"";position:absolute;z-index:-1;left:50%;top:-55%;width:150%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(85,133,242,.6),rgba(85,133,242,0));animation:fin-svet 7s ease-in-out infinite alternate}
+.fin.v-noch .fz-a .tiho,.fin.v-noch .fz-b small{color:#8E8E93}
+.fin.v-noch .fz-a .gl,.fin.v-noch .fz-b span{background:linear-gradient(90deg,#FFFFFF 10%,#A9C1FF 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fin.v-noch .fz-c small{color:#A9C1FF}
+.fin.v-noch p{color:#A1A1A6}
+.fin.v-noch .kn{animation:fin-puls 2.6s ease-out infinite}
+@keyframes fin-svet{to{translate:-50% 18%;scale:1.15}}
+@keyframes fin-puls{0%{box-shadow:0 0 0 0 rgba(85,133,242,.6)}70%,100%{box-shadow:0 0 0 16px rgba(85,133,242,0)}}
+.fin.v-bezh .fin-k{background:#F6EEDC;color:#2A1D14;box-shadow:none}
+.fin.v-bezh .fz-a .tiho,.fin.v-bezh .fz-b small{color:#9C8B76}
+.fin.v-bezh .fz-c small{color:#2F5FD6}
+.fin.v-bezh p{color:#6B5A48}
+.fin.v-bezh .kn{background:#2A1D14;color:#F6EEDC}@media (hover:hover){.fin.v-bezh .kn:hover{background:#3E2C20}}
+.fin.v-ekran{max-width:none;padding:0;margin-bottom:var(--fb-niz)}
+.fin.v-ekran .fin-k{display:flex;flex-direction:column;justify-content:center;min-height:78vh;min-height:78svh;padding:48px 28px;border-radius:0}
+.fin.v-sin .fin-k,.fin.v-noch .fin-k,.fin.v-bezh .fin-k{padding-top:calc(var(--fb-k-pole) * 1.45);padding-bottom:calc(var(--fb-k-pole) * 1.2)}
+.fin.v-ekran .fin-k{box-shadow:none}
+.fin.v-ekran h2{font-size:calc(var(--fb-zag) * 1.25)}
+.fin.v-ekran .kn{max-width:420px;margin-left:auto;margin-right:auto}
+@media (prefers-reduced-motion:reduce){.fin.v-noch .fin-k::before,.fin.v-noch .kn{animation:none}}
+.kn{display:flex;align-items:center;justify-content:center;width:100%;height:var(--fb-kn-vys);border:0;border-radius:980px;background:var(--sin);color:#fff;font:500 17px Stolzl,system-ui,sans-serif;cursor:pointer;transition:background .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){.kn:hover{background:var(--sin-zhat)}}
+.kn:disabled{opacity:.35;cursor:default;background:var(--sin)}
+/* окно брони */
+.br-fon{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+.br{position:fixed;left:0;right:0;bottom:-120px;z-index:41;max-width:560px;margin:0 auto;max-height:calc(92vh + 120px);max-height:calc(min(86svh, var(--vidno, 100svh) * .86) + 120px);overflow:auto;overscroll-behavior:contain;padding:10px var(--f-pole) calc(var(--f-pole) + env(safe-area-inset-bottom) + 120px + var(--br-niz-vys));border-radius:var(--f-radius) var(--f-radius) 0 0;background:#fff;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.25,1);will-change:transform;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.br-otkr .br-fon{opacity:1;pointer-events:auto}.br-otkr .br{transform:none}
+.br-ruchka{width:36px;height:5px;margin:0 auto 14px;border-radius:3px;background:#D1D1D6}
+.br-x{position:absolute;right:14px;top:14px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(29,29,31,.07);color:var(--seryy);font-size:0;cursor:pointer}
+.br-x::before,.br-x::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.8px;border-radius:2px;background:currentColor;translate:-50% -50%;rotate:45deg}.br-x::after{rotate:-45deg}
+.br h3{margin:0 0 14px;font-weight:500;font-size:var(--f-zag);letter-spacing:-.03em;text-align:center}
+.br .br-str{margin:6px 0 18px;font-size:var(--f-str);color:var(--seryy);text-align:center}
+.br label.pl{display:block;margin-top:var(--f-zazor)}
+.br label.pl span{display:block;margin:0 4px 6px;font-size:var(--f-metka);color:var(--tihiy)}
+.br input[type=text],.br input[type=tel]{width:100%;height:var(--f-pole-vys);padding:0 16px;border:1.5px solid transparent;border-radius:var(--f-pole-radius);background:var(--f-fon-pol);color:var(--ink);font:400 var(--f-shrift) Stolzl,system-ui,sans-serif;outline:none;transition:border-color .2s,background .2s;-webkit-appearance:none}
+.br input:focus{border-color:var(--sin);background:#fff}
+.br .br-vyb{margin-top:var(--f-zazor)}
+.br .br-vyb>span{display:block;margin:0 4px 6px;font-size:var(--f-metka);color:var(--tihiy)}
+.br .br-per{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:var(--f-pole-radius);background:var(--f-fon-pol)}
+.br .br-per button{height:calc(var(--f-pole-vys) - 6px);border:0;border-radius:calc(var(--f-pole-radius) - 3px);background:none;color:var(--seryy);font:500 15px Stolzl,system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.br .br-per button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(29,29,31,.12)}
+.br .br-sogl{display:flex;gap:10px;align-items:flex-start;margin:16px 4px 18px;font-size:13px;line-height:1.4;color:var(--seryy);cursor:pointer}
+.br .br-sogl input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:1.5px solid #C7C7CC;border-radius:7px;background:#fff center/14px no-repeat;transition:background-color .2s,border-color .2s;cursor:pointer}
+.br .br-sogl input:checked{border-color:var(--sin);background-color:var(--sin);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.br .br-sogl a{color:var(--sin);text-decoration:none}
+.br .kn{height:var(--f-kn-vys)}
+/* ×2 к спец условиям (идея владельца 08.12): переключатель в окне брони, раскрывает пояснение. Вид — класс у .br:
+   x2-plashka / x2-golub / x2-galka / x2-danet. Из второго сообщения бота сайт открывается с #x2 — окно брони сразу с включённым ×2. */
+.br .br-x2{margin-top:var(--f-zazor)}
+.x2-kn{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--f-pole-vys);padding:10px 12px 10px 14px;border:0;border-radius:var(--f-pole-radius);background:var(--f-fon-pol);color:var(--ink);font:500 15px Stolzl,system-ui,sans-serif;text-align:left;cursor:pointer;transition:box-shadow .25s,background .25s;-webkit-tap-highlight-color:transparent}
+.x2-tx{flex:1}
+.x2-nak{flex:none;font:500 15px/1 Stolzl,system-ui,sans-serif;font-style:normal;letter-spacing:-.03em;padding:4px 8px 5px;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 2px 0 -.5px var(--sin),0 2px 0 .5px var(--ink),0 0 0 1px var(--ink);transform:rotate(-6deg)}
+.x2-pk{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#D1D1D6;transition:background .25s}
+.x2-pk::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.br-x2.on .x2-pk{background:var(--sin)}
+.br-x2.on .x2-pk::after{transform:translateX(18px)}
+.x2-pod{display:none}
+.br-x2.on .x2-pod{display:block}
+.x2-pod p{margin:0;padding:0 6px}
+.x2-pod .x2-p1{padding-top:10px;font-size:14px;line-height:1.4;color:var(--ink)}
+.x2-pod .x2-p2{margin-top:4px;font-size:13px;line-height:1.4;color:var(--seryy)}
+.x2-dn{display:none}
+.x2-dn>span{display:block;margin:0 4px 6px;font-size:var(--f-metka);color:var(--tihiy)}
+.x2-per{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:var(--f-pole-radius);background:var(--f-fon-pol)}
+.x2-per button{height:calc(var(--f-pole-vys) - 6px);border:0;border-radius:calc(var(--f-pole-radius) - 3px);background:none;color:var(--seryy);font:500 15px Stolzl,system-ui,sans-serif;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.x2-per button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(29,29,31,.12)}
+.br.x2-golub .x2-kn{background:#EEF2FC;box-shadow:inset 0 0 0 1.5px rgba(47,95,214,.28)}
+.br.x2-golub .br-x2.on .x2-kn{box-shadow:inset 0 0 0 1.5px var(--sin)}
+.br.x2-galka .x2-kn{min-height:0;padding:2px 4px;background:none;font:400 14px Stolzl,system-ui,sans-serif;gap:10px}
+.br.x2-galka .x2-nak{display:none}
+.br.x2-galka .x2-pk{order:-1;width:22px;height:22px;border-radius:7px;border:1.5px solid #C7C7CC;background:#fff center/14px no-repeat}
+.br.x2-galka .x2-pk::after{display:none}
+.br.x2-galka .br-x2.on .x2-pk{border-color:var(--sin);background-color:var(--sin);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.3l2.6 2.6L11 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.x2-kart{display:block;width:100%;height:auto;margin-top:12px;border-radius:var(--f-pole-radius)}
+.br.x2-danet .x2-kn{display:none}
+.br.x2-danet .x2-dn{display:block}
+.br-gotovo{display:none;padding:26px 0 10px;text-align:center}
+.br-gotovo i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--sin);transform:scale(.6);opacity:0;transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.br-gotovo b{display:block;font-weight:500;font-size:var(--f-zag);letter-spacing:-.03em}
+.br-gotovo p{margin:6px 0 0;font-size:var(--f-str);color:var(--seryy)}
+.br-gotovo .br-mel{display:block;margin-top:10px;font-size:13px;color:var(--tihiy)}
+.br-gotovo .br-kanal{display:inline-flex;align-items:center;gap:6px;height:44px;margin:18px 0 6px;padding:0 20px;border-radius:22px;background:var(--fon);color:var(--ink);font-weight:500;font-size:16px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.br-gotovo .br-kanal svg{color:var(--seryy)}
+.br.gotovo form{display:none}.br.gotovo .br-gotovo{display:block}.br.gotovo .br-gotovo i{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.br,.br-fon,.br-gotovo i{transition:none}}
+html.br-srazu .br,html.br-srazu .br-fon,html.br-srazu .br *{transition:none!important}
+:root{--br-niz-vys:0px}
+/* Полоски под панелями браузера Телеграма (замечания владельца 08.12 15:17 и 15:33): у Телеграма место под верхней и нижней
+   панелью не входит в экран страницы — окно брони и затемнение туда не достают, и там виден сам сайт. Пока окно открыто,
+   скрипт кладёт на страницу две полоски ровно за краями экрана: снизу белую (продолжение окна), сверху размытую и затемнённую
+   (как фон вокруг окна). В Safari эти полоски за экраном и не видны. */
+.br-kraj{position:absolute;left:0;right:0;height:420px;z-index:39;pointer-events:none;display:none}
+.br-otkr .br-kraj{display:block}
+.br-kraj.niz{background:#fff}
+.br-kraj.verh{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* Верх и низ в браузере Телеграма (замечания владельца 08.12 15:05): его верхняя панель полупрозрачная и лежит над страницей —
+   затемнение с размытием уходит под неё на 200px, чтобы сквозь панель был виден размытый сайт, а не резкий. Сайт под окном
+   не прячем (владелец: размытый сайт должен оставаться). Низ — белый запас окна 120px под нижней панелью. */
+.br-fon{inset:-200px 0}
+/* Высота окна (замечание владельца 08.12 15:00): «vh» на iPhone считает экран так, будто панелей браузера нет, — в Телеграме окно выходило
+   выше видимой части и его верх уходил под верхнюю панель. Теперь высота — от реально видимой части экрана (svh и --vidno из скрипта). */
+</style>
+<style>
+/* Блок «Вопросы и ответы» — тексты sait/teksty/voprosy.md; размеры и цвета — переменные --q-* в :root;
+   вид — классы у .qa: v-kartochka / v-otdelno / v-linii; svernut — весь список под кнопкой.
+   Раскрытие и закрытие — одно и то же движение туда и обратно: высота, отступ и прозрачность ответа меняются вместе. */
+.qa{max-width:680px;margin:0 auto;padding:var(--q-verh) var(--q-pole) var(--q-niz)}
+.qa h2{margin:0 0 var(--q-zag-sp);font-weight:500;font-size:var(--q-zag);line-height:1.1;letter-spacing:-.03em;text-align:center;text-wrap:balance}
+.qa-otkr{display:none;align-items:center;gap:10px;width:100%;height:52px;padding:0 18px;border:0;border-radius:var(--q-radius);background:#fff;color:var(--ink);font:500 16px Stolzl,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06);-webkit-tap-highlight-color:transparent}
+.qa-otkr span{flex:1}
+.qa-otkr i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(29,29,31,.06);color:var(--seryy);transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.qa.svernut .qa-otkr{display:flex}
+.qa.svernut.otkryto .qa-otkr i{transform:rotate(180deg)}
+.qa-vse{display:grid;grid-template-rows:1fr;transition:grid-template-rows .55s cubic-bezier(.3,.8,.3,1),opacity .4s ease}
+.qa.svernut .qa-vse{grid-template-rows:0fr;opacity:0}
+.qa.svernut.otkryto .qa-vse{grid-template-rows:1fr;opacity:1}
+.qa-vse>div{overflow:hidden}
+.qa.svernut .qa-vse>div{padding-top:var(--q-gr-otst)}
+.qa h3{margin:var(--q-gr-otst) 4px var(--q-gr-sp);font-weight:500;font-size:var(--q-gr);color:var(--tihiy)}
+.qa h3:first-child{margin-top:0}
+.qa-sp{border-radius:var(--q-radius);background:#fff;box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06);overflow:hidden}
+.qa-v{border-top:1px solid rgba(29,29,31,.08)}
+.qa-v:first-child{border-top:0}
+.qa-q{display:flex;align-items:center;gap:12px;width:100%;padding:var(--q-pv) var(--q-pg);border:0;background:none;text-align:left;cursor:pointer;font:500 var(--q-vopr)/1.3 Stolzl,system-ui,sans-serif;letter-spacing:-.01em;color:var(--q-vopr-cvet);-webkit-tap-highlight-color:transparent}
+.qa-q span{flex:1}
+.qa-q i{position:relative;flex:none;width:var(--q-plus);height:var(--q-plus);border-radius:50%;background:color-mix(in srgb,var(--q-plus-cvet) 10%,#fff);transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.qa-q i::before,.qa-q i::after{content:"";position:absolute;left:50%;top:50%;width:44%;height:1.6px;border-radius:2px;background:var(--q-plus-cvet);translate:-50% -50%}
+.qa-q i::after{rotate:90deg;transition:rotate .45s cubic-bezier(.3,.8,.3,1)}
+.qa-v.otkryt .qa-q i{transform:rotate(180deg)}
+.qa-v.otkryt .qa-q i::after{rotate:0deg}
+.qa-o{display:grid;grid-template-rows:0fr;margin-top:0;transition:grid-template-rows .45s cubic-bezier(.3,.8,.3,1),margin-top .45s cubic-bezier(.3,.8,.3,1)}
+.qa-v.otkryt .qa-o{grid-template-rows:1fr;margin-top:calc(var(--q-otv-otst) - var(--q-pv))}
+.qa-o>div{overflow:hidden}
+.qa-o p{margin:0;padding:0 calc(var(--q-pg) + var(--q-plus) + 12px) var(--q-pv) var(--q-pg);font-size:var(--q-otv);line-height:1.45;color:var(--q-otv-cvet);opacity:0;transform:translateY(-4px);transition:opacity .3s ease,transform .45s cubic-bezier(.3,.8,.3,1)}
+.qa-v.otkryt .qa-o p{opacity:1;transform:none;transition:opacity .35s ease .08s,transform .45s cubic-bezier(.3,.8,.3,1)}
+.qa.v-otdelno .qa-sp{background:none;box-shadow:none;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:8px}
+.qa.v-otdelno .qa-v{border:0;border-radius:var(--q-radius);background:#fff;box-shadow:0 1px 2px rgba(29,29,31,.04),0 8px 24px rgba(29,29,31,.06);overflow:hidden}
+.qa.v-linii .qa-sp{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid rgba(29,29,31,.1)}
+.qa.v-linii .qa-v{border-top-color:rgba(29,29,31,.1)}
+.qa.v-linii .qa-q,.qa.v-linii .qa-o p{padding-left:4px}
+@media (prefers-reduced-motion:reduce){.qa *{transition:none!important}}
+</style>
+<style>
+/* Блок 6 «Подвал» — тексты sait/teksty/podval.md; размеры и цвета — переменные --pv-* в :root (подбираются в образце).
+   Вид — класс у .pv: v-levo / v-centr / v-dve; фон: f-bel / f-chern / f-bez; ссылки: s-ser / s-sin / s-chern. */
+:root{--pv-verh:0px;--pv-vn:0px;--pv-pole-v:32px;--pv-pole-g:22px;--pv-niz:40px;--pv-radius:28px;--pv-zn-zazor:8px;--pv-brend-kto:8px;
+ --pv-kto-svyaz:18px;--pv-svyaz-doki:24px;--pv-doki-zazor:10px;--pv-doki-kopi:20px;--pv-linia:.5px;
+ --pv-znak:28px;--pv-brend:19px;--pv-tekst-r:15px;--pv-melk:13px;--pv-tiho-pr:.55}
+.pv{--t:29,29,31;max-width:680px;margin:var(--pv-verh) auto 0;padding:var(--pv-pole-v) calc(var(--pv-pole-g) + var(--pv-vn)) calc(var(--pv-niz) + env(safe-area-inset-bottom));border-radius:var(--pv-radius) var(--pv-radius) 0 0;background:#fff;color:rgb(var(--t))}
+.pv.f-chern{--t:255,255,255;background:#000005}.pv.f-bez{background:transparent}
+.pv-brend{display:flex;align-items:center;gap:var(--pv-zn-zazor);font-weight:500;font-size:var(--pv-brend);letter-spacing:-.02em;color:inherit;text-decoration:none}
+.pv-brend img{width:var(--pv-znak);height:var(--pv-znak);border-radius:calc(var(--pv-znak) * .23)}
+.pv-kto{margin:var(--pv-brend-kto) 0 0;font-size:var(--pv-tekst-r);line-height:1.4;color:rgba(var(--t),calc(var(--pv-tiho-pr) + .15))}
+.pv-svyaz{margin:var(--pv-kto-svyaz) 0 0}
+.pv-razd{margin:var(--pv-svyaz-doki) 0;border-top:var(--pv-linia) solid rgba(var(--t),.12)}
+.pv-doki{display:flex;flex-direction:column;gap:var(--pv-doki-zazor)}
+.pv-doki a,.pv-svyaz a{white-space:nowrap;font-size:var(--pv-tekst-r);text-decoration:none;color:rgba(var(--t),calc(var(--pv-tiho-pr) + .15))}
+.pv.s-sin .pv-doki a,.pv.s-sin .pv-svyaz a{color:var(--sin)}.pv.f-chern.s-sin .pv-doki a,.pv.f-chern.s-sin .pv-svyaz a{color:#7FA2F5}.pv.s-chern .pv-doki a,.pv.s-chern .pv-svyaz a{color:rgb(var(--t))}
+.pv-kopi{margin:var(--pv-doki-kopi) 0 0;font-size:var(--pv-melk);color:rgba(var(--t),var(--pv-tiho-pr))}
+.pv.v-centr{text-align:center}.pv.v-centr .pv-brend{justify-content:center}.pv.v-centr .pv-doki{align-items:center}
+.pv.v-dve .pv-niz{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.pv.v-dve .pv-kopi{margin:0;white-space:nowrap}
+</style>
+<style>
+/* ВРЕМЕННО, до компьютерной версии (слово владельца 07.12): на широком экране сайт стоит по центру колонкой ширины телефона —
+   текст лежит так же, как на телефоне. Убрать, когда будет сделана компьютерная версия. */
+@media (min-width:600px){
+  .nav{max-width:430px;margin:0 auto}
+  .hero,.kr,.sv,.zl,.sb,.vs,.nz,.fin,.qa{max-width:430px}
+  .br{max-width:430px}
+  .pv{max-width:430px}
+  .hero h1{font-size:calc((430px - 2 * var(--pole-ofer))/12.1)} /* как на телефоне шириной 430 */
+}
+</style>
+<style>
+/* Появление при листании — одна система на весь сайт (слово владельца 08.12 09:06: грамотно, тормозят, входят слева и справа).
+   Приёмы топовых сайтов: движение привязано к листанию, а не к таймеру — палец ведёт блок, листнул назад — блок уходит обратно;
+   поверх — инерция: блок догоняет палец и мягко тормозит. Блоки входят «змейкой»: слева, справа, слева, финал — из глубины.
+   Заголовки проявляются сверху вниз, строка за строкой (без размытия: в Safari оно давало розовую полоску у текста и тормозило, 08.12). Внутри блока всё идёт ступеньками.
+   Плитки: левый ряд слева, правый справа. Блок полностью виден, когда его верх поднялся на четверть экрана (--poy-zona .25, слово владельца 08.12).
+   В конце любого входа элемент стоит ровно на своём месте: раскладка и отступы не меняются.
+   «на прибыль.» загорается, когда заголовок призыва проявился; по кнопке «Занять место» один раз проходит блик.
+   Ручки — --poy-* в :root (подбираются в образце). «Уменьшить движение» в телефоне — всё стоит на месте. */
+:root{--poy-dx:64px;--poy-dy:48px;--poy-ugol:2deg;--poy-zona:.25;--poy-inerc:.12;--poy-shag:.06;--poy-glub:.86;--poy-blik:1.4s}
+html.js-poy body{overflow-x:clip}
+.js-poy .poy-z{-webkit-mask-image:linear-gradient(180deg,#000 var(--poy-m,100%),transparent calc(var(--poy-m,100%) + 45%));mask-image:linear-gradient(180deg,#000 var(--poy-m,100%),transparent calc(var(--poy-m,100%) + 45%))}
+/* «на прибыль.» загорается, когда заголовок проявился */
+.js-poy .fin .fz-a:not(.vidno) .tiho .yark{color:inherit}
+.js-poy .fin .fz-a .yark{transition:color 1s ease .15s}
+/* блик по кнопке — один раз */
+.js-poy .fin .kn{position:relative;overflow:hidden;isolation:isolate}
+.js-poy .fin .kn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-120%);
+ background:linear-gradient(105deg,transparent 30%,color-mix(in srgb,currentColor 22%,transparent) 50%,transparent 70%)}
+.js-poy .fin .kn.vidno::after{animation:poy-blik var(--poy-blik) cubic-bezier(.45,0,.25,1) .25s 1 both}
+@keyframes poy-blik{to{transform:translateX(120%)}}
+</style>
+<style>.chisto-pustoe{height:110vh;display:flex;align-items:center;justify-content:center;text-align:center;color:#8E8E93;font:17px/1.4 -apple-system,system-ui,sans-serif;padding:0 24px}</style>
+</head><body>
+<div class="chisto-pustoe">Чистая проверка ленты<br>листай вниз</div>
+<section class="dk dz-c df-c an-lenta cv-raz" id="dk" aria-labelledby="dk-zag">
+<div class="dk-scena"><div class="dk-lip">
+<h2 id="dk-zag">Это для тебя, если</h2>
+<div class="dk-pin">
+<div class="dk-k dk-k1" style="--i:0"><p class="dk-fraza">ты устал <span class="yark">тратить уйму времени</span><br>на монтаж рилсов, большинство из<br>которых не залетают и не дают<br><span class="yark">никакого выхлопа</span></p></div>
+<div class="dk-k dk-k2" style="--i:1"><p class="dk-fraza">твой потолок&nbsp;— <span class="yark">1 Reels<br>в день</span>, а чтобы выйти на<br>хорошую прибыль с блога<br>— <span class="yark">нужно больше))</span></p></div>
+<div class="dk-k dk-k3" style="--i:2"><p class="dk-fraza">ты хочешь вкладывать<br>время в то, что <span class="yark">точно<br>влияет на прибыль</span> и поможет<br>блогу и тебе&nbsp;<span class="yark">вырасти</span></p></div>
+<div class="dk-k dk-k4" style="--i:3"><p class="dk-fraza">ты хочешь жить так: снимаешь<br>днём рилсы, кладёшь телефон<br>в карман&nbsp;— а утром они уже<br><span class="yark">готовые в галерее.</span></p></div>
+</div>
+<div class="dk-tochki" aria-hidden="true"></div>
+</div></div>
+</section>
+<script>
+{ const s = document.getElementById('dk'); if (s) {
+  const sc = s.querySelector('.dk-scena'), lip = s.querySelector('.dk-lip'), h2 = s.querySelector('h2'), pin = s.querySelector('.dk-pin'), K = [...pin.querySelectorAll('.dk-k')], N = K.length, kor = document.documentElement;
+  const F = [...s.querySelectorAll('.dk-fraza')], toch = s.querySelector('.dk-tochki');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) s.classList.add('dk-js');
+  const v = (n, d) => { const x = parseFloat(getComputedStyle(kor).getPropertyValue(n)); return isNaN(x) ? d : x; };
+  const cl = (x, a, b) => Math.min(b, Math.max(a, x));
+  const REZH = ['an-stopka', 'an-koloda', 'an-lenta', 'an-veer', 'an-raskl'];
+  const rezhim = () => s.classList.contains('dk-js') ? (REZH.find((c) => s.classList.contains(c)) || '') : '';
+  // строки — как поставлены: не влезает самая длинная — шрифт карточки чуть уменьшается (docs/sait-pravila.md, разд. 2)
+  const vlez = () => F.forEach((e) => { e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth; if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw) + 'px'; });
+  const vysota = () => { s.style.removeProperty('--dk-vys'); let m = 0; K.forEach((k) => { m = Math.max(m, k.offsetHeight); }); s.style.setProperty('--dk-vys', m + 'px'); return m; };
+  let r0 = null, akt = 0, sygrano = false, tm = 0, lePut = 0, leShag = 0, leTop = 0, lePinW = 0, leC = [], leSk = 1, leDw = 0, leA = 0, leUg = 3, leMash = .92, leBest = -1, leIdx = -1;
+  // высота экрана без панелей браузера (100svh): не меняется, когда Safari прячет и показывает свои панели при листании —
+  // блок не прыгает на первом смахивании; если браузер не знает svh — обычная высота окна
+  const zond = document.createElement('div'); zond.setAttribute('aria-hidden', 'true');
+  zond.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'; s.appendChild(zond);
+  const ekran = () => zond.offsetHeight || innerHeight;
+  // лента вбок: где браузер умеет «анимацию от листания» (Safari 26+, Chrome), движение ведёт сам браузер — ровно в обе стороны,
+  // без кадров скрипта; иначе — скрипт на каждом кадре листания
+  // iPhone и Safari (движок WebKit): их «анимация от листания» дёргается при мелких движениях пальца (проверено владельцем 10.12) —
+  // там ленту ведёт скрипт; в Chrome и похожих — сам браузер. ?dvig=skript / ?dvig=brauzer в адресе — принудительно один из путей
+  const ua = navigator.userAgent, webkit = /iP(hone|ad|od)/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
+  // опыт 10.12: ?lenta=palec — лента пальцем вбок; ?lenta=verh — от листания вниз, мерка от верхнего края экрана (без прыжков от панелей Safari)
+  const LV = (location.search.match(/[?&]lenta=(palec|verh)/) || [])[1] || ''; if (LV) s.classList.add('le-' + LV);
+  const CSSV = LV === 'verh' && !!(window.CSS && CSS.supports('view-timeline: --a block') && CSS.supports('timeline-scope: --a') && CSS.supports('animation-timeline: --a'));
+  const metka = document.createElement('div'); metka.className = 'dk-metka'; metka.setAttribute('aria-hidden', 'true'); sc.appendChild(metka);
+  const CSSL = LV !== 'palec' && (CSSV || !!(window.CSS && CSS.supports('animation-timeline: scroll()')) && !/[?&]dvig=skript/.test(location.search) && (!webkit || /[?&]dvig=brauzer/.test(location.search)));
+  let leKf = null;
+  // лента идёт ровно за пальцем: на сколько точек сдвинул палец — на столько же точек едет лента (при скорости 1), без разгона
+  // и торможения; на средних карточках — короткая остановка (лента стоит, пока палец проходит leDw точек)
+  const lePoz = (p) => { let ost = p * lePut; const m = leSk * leShag;
+    for (let k = 0; k < N - 1; k++) { if (ost <= m) return (k + ost / m) * leShag; ost -= m; if (k < N - 2) { if (ost <= leDw) return (k + 1) * leShag; ost -= leDw; } }
+    return (N - 1) * leShag; };
+  const leKarta = (i, x, ug, mash) => { const d = (leC[i] - (lePinW / 2 + x)) / leShag, a = Math.abs(d); return `scale(${(1 - Math.min(a, 1) * (1 - mash)).toFixed(4)}) rotate(${(cl(d, -1, 1) * ug).toFixed(3)}deg)`; };
+  const leVse = () => [pin, ...K];
+  const leDiap = () => { if (r0 !== 'an-lenta' || LV === 'palec') return; leA = sc.getBoundingClientRect().top + scrollY - leTop; if (!CSSL) { leKadr(); return; }
+    if (CSSV) { metka.style.top = (parseFloat(getComputedStyle(kor).scrollPaddingTop) || 0) - leTop + 'px'; /* мерка браузера идёт от верха экрана за вычетом отступа под шапку (scroll-padding-top) */ metka.style.height = Math.max(1, lePut) + 'px'; leVse().forEach((e) => { e.style.animationRange = 'exit-crossing 0% exit-crossing 100%'; }); return; }
+    const a = leA, b = a + lePut; leVse().forEach((e) => { e.style.animationRange = `${a.toFixed(1)}px ${b.toFixed(1)}px`; }); };
+  // кадр ленты на пути скрипта: только чтение scrollY и запись transform — без замеров страницы, чтобы телефон успевал каждый кадр
+  // лента пальцем: только какая точка горит — по положению родной прокрутки ленты
+  const lePal = () => { const best = leShag ? cl(Math.round(pin.scrollLeft / leShag), 0, N - 1) : 0;
+    if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
+  const leKadr = () => { if (LV === 'palec') { lePal(); return; } const p = lePut > 0 ? cl((scrollY - leA) / lePut, 0, 1) : 0, x = lePoz(p);
+    if (!CSSL) { const f = x / leShag; // какая карточка: меняется, когда палец прошёл за середину (с запасом — чтобы не дрожало на границе)
+      if (leIdx < 0 || Math.abs(f - leIdx) > .55) { leIdx = cl(Math.round(f), 0, N - 1); const xx = leIdx * leShag;
+        pin.style.transform = `translate3d(${-xx}px,0,0)`; for (let i = 0; i < N; i++) K[i].style.transform = leKarta(i, xx, leUg, leMash); } }
+    const best = Math.round(x / leShag); if (best !== leBest) { leBest = best; toch.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === best)); } };
+  const leKadry = () => { if (!CSSL) return; const ug = v('--dk-le-ugol', 3), mash = v('--dk-le-mash', .92), n = 24;
+    let kp = '@keyframes dkLePin{'; const kk = K.map((_, i) => `@keyframes dkLeK${i}{`);
+    // точки кадров: границы каждого переезда и остановки (остановка — ровно на месте) + частые точки внутри переездов
+    const ps = [0]; let s0 = 0; const m = leSk * leShag;
+    for (let k = 0; k < N - 1; k++) { for (let j = 1; j <= n; j++) ps.push((s0 + m * j / n) / lePut); s0 += m; if (k < N - 2) { s0 += leDw; ps.push(s0 / lePut); } }
+    for (const p0 of ps) { const p = Math.min(1, p0), x = lePoz(p), pr = (p * 100).toFixed(4) + '%';
+      kp += `${pr}{transform:translate3d(${(-x).toFixed(2)}px,0,0)}`; K.forEach((k, i) => { kk[i] += `${pr}{transform:${leKarta(i, x, ug, mash)}}`; }); }
+    if (!leKf) { leKf = document.createElement('style'); document.head.appendChild(leKf); }
+    leKf.textContent = kp + '}' + kk.map((x) => x + '}').join('');
+    leVse().forEach((e, i) => { e.style.transform = ''; e.style.animation = `${i ? 'dkLeK' + (i - 1) : 'dkLePin'} 1s linear both`; e.style.animationTimeline = CSSV ? '--dkLe' : 'scroll(root block)'; });
+    leDiap(); };
+  const h2blok = () => h2.offsetHeight + parseFloat(getComputedStyle(h2).marginBottom || 0);
+  const sbros = () => { K.forEach((k) => { k.style.transform = ''; k.style.opacity = ''; k.style.zIndex = ''; k.style.transition = ''; k.style.removeProperty('--t'); });
+    sc.style.height = ''; lip.style.height = ''; lip.style.top = ''; pin.style.height = ''; pin.style.transform = ''; clearInterval(tm);
+    leVse().forEach((e) => { e.style.animation = ''; e.style.animationTimeline = ''; e.style.animationRange = ''; }); pin.classList.remove('le-shagi'); leIdx = -1; };
+  const kuchka = () => { const t0 = K[0].offsetTop; K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i);
+    k.style.transform = `translateY(${t0 - k.offsetTop}px) rotate(${(i % 2 ? 1 : -1) * i * 2}deg)`; }); };
+  const razlozhit = () => { const sek = v('--dk-ra-sek', .9), shag = v('--dk-ra-shag', .12), ug = v('--dk-ra-ugol', 1.5); void pin.offsetWidth;
+    K.forEach((k, i) => { k.style.transition = `transform ${sek}s cubic-bezier(.2,.8,.2,1) ${i * shag}s`; k.style.transform = `rotate(${(i % 2 ? 1 : -1) * ug}deg)`; }); };
+  const kadr = () => { const r = r0;
+    if (r === 'an-stopka') { const verh = v('--dk-st-verh', 90), shag = v('--dk-st-shag', 10), mash = v('--dk-st-mash', .92), temno = v('--dk-st-temno', .35);
+      K.forEach((k, i) => { const sl = K[i + 1]; let p = 0;
+        if (sl) p = cl(1 - (sl.getBoundingClientRect().top - (verh + (i + 1) * shag)) / k.offsetHeight, 0, 1);
+        k.style.transform = p ? `scale(${1 - p * (1 - mash)})` : ''; k.style.setProperty('--t', (p * temno).toFixed(3)); }); }
+    else if (r === 'an-koloda') { const verh = v('--dk-ko-verh', 120), sd = v('--dk-ko-sdvig', 12), ug = v('--dk-ko-ugol', 3), vy = v('--dk-ko-vylet', .6);
+      const vsego = (N - 1) * ekran() * v('--dk-ko-put', 70) / 100, p = vsego > 0 ? cl((verh - lip.getBoundingClientRect().top - h2blok()) / vsego, 0, 1) * (N - 1) : 0;
+      K.forEach((k, i) => { const rel = i - p; k.style.zIndex = String(N - i);
+        if (rel < 0) { const t = cl(-rel, 0, 1); k.style.transform = `translate(${t * vy * 115}%, ${-t * 35}%) rotate(${t * vy * 16}deg)`; k.style.opacity = String(1 - t); }
+        else { const g = Math.min(rel, N); k.style.transform = `translateY(${g * sd}px) scale(${1 - g * .045}) rotate(${(i % 2 ? 1 : -1) * Math.min(g, 1) * ug}deg)`; k.style.opacity = ''; } }); }
+    else if (r === 'an-lenta') leKadr();
+    else if (r === 'an-veer') { const sd = v('--dk-ve-sdvig', 64), ug = v('--dk-ve-ugol', 4);
+      K.forEach((k, i) => { const on = i === akt; k.style.zIndex = String(on ? N + 5 : i + 1);
+        k.style.transform = sygrano ? `translateY(${i * sd}px) rotate(${(i - (N - 1) / 2) * ug}deg) scale(${on ? 1.03 : 1})` : `translateY(${(N - 1) * sd / 2}px)`; }); } };
+  const avto = () => { clearInterval(tm); const sek = v('--dk-ve-sek', 3); if (r0 !== 'an-veer' || !sek) return;
+    tm = setInterval(() => { const rt = pin.getBoundingClientRect(); if (sygrano && rt.top < innerHeight && rt.bottom > 0) { akt = (akt + 1) % N; kadr(); } }, sek * 1000); };
+  const nastroit = () => { const r = rezhim(); if (r !== r0) { sbros(); r0 = r; akt = 0; sygrano = false; }
+    vlez(); const m = vysota();
+    if (r === 'an-koloda') { pin.style.height = (m + (N - 1) * v('--dk-ko-sdvig', 12)) + 'px'; lip.style.height = (h2blok() + pin.offsetHeight + (N - 1) * ekran() * v('--dk-ko-put', 70) / 100) + 'px'; }
+    else if (r === 'an-lenta' && LV === 'palec') { lip.style.height = ''; lip.style.top = ''; sc.style.height = ''; pin.classList.remove('le-shagi');
+      leShag = K[0].offsetWidth + v('--dk-le-zazor', 12); leBest = -1; lePal(); }
+    else if (r === 'an-lenta') { lip.style.height = ''; const vl = lip.offsetHeight; leShag = K[0].offsetWidth + v('--dk-le-zazor', 12); leSk = Math.max(.2, v('--dk-le-put', 1)); leDw = cl(v('--dk-le-pauza', .3), 0, 2) * leShag;
+      lePut = (N - 1) * leShag * leSk + (N - 2) * leDw;
+      leTop = Math.max(56, (ekran() - vl) / 2); lip.style.top = leTop + 'px'; sc.style.height = (vl + lePut) + 'px';
+      // места карточек считаем один раз здесь, а не на каждом кадре листания
+      lePinW = pin.clientWidth; leC = K.map((k) => k.offsetLeft + k.offsetWidth / 2); leUg = v('--dk-le-ugol', 3); leMash = v('--dk-le-mash', .92); leBest = -1; leIdx = -1; pin.classList.toggle('le-shagi', !CSSL);
+      leA = sc.getBoundingClientRect().top + scrollY - leTop; leKadry(); }
+    else if (r === 'an-veer') pin.style.height = (m + (N - 1) * v('--dk-ve-sdvig', 64)) + 'px';
+    else if (r === 'an-raskl') { if (sygrano) K.forEach((k, i) => { k.style.transition = 'none'; k.style.zIndex = String(N - i); k.style.transform = `rotate(${(i % 2 ? 1 : -1) * v('--dk-ra-ugol', 1.5)}deg)`; }); else kuchka(); }
+    kadr(); };
+  const proverka = () => { const r = r0, rt = pin.getBoundingClientRect();
+    if (r === 'an-raskl' || r === 'an-veer') {
+      if (!sygrano && rt.top < innerHeight * .7 && rt.bottom > 0) { sygrano = true; if (r === 'an-raskl') razlozhit(); else { kadr(); avto(); } }
+      else if (sygrano && rt.top > innerHeight) { sygrano = false; if (r === 'an-raskl') kuchka(); else kadr(); } }
+    };
+  toch.innerHTML = K.map(() => '<button type="button" tabindex="-1"></button>').join('');
+  // точка — сайт сам долистывает до этой карточки
+  toch.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { if (LV === 'palec') { pin.scrollTo({left: i * leShag, behavior: 'smooth'}); return; } const vsego = sc.offsetHeight - lip.offsetHeight;
+    scrollTo({top: scrollY + sc.getBoundingClientRect().top - leTop + vsego * i / (N - 1), behavior: 'smooth'}); }));
+  K.forEach((k, i) => k.addEventListener('click', () => { if (r0 !== 'an-veer') return; akt = i; kadr(); avto(); }));
+  // кадр считаем, только когда блок рядом с экраном
+  let raf = 0; const naScroll = () => {
+    // лента — сразу в событии листания (на кадр раньше, чем через requestAnimationFrame): идёт за пальцем без отставания
+    if (r0 === 'an-lenta' && LV === 'palec') return;
+    if (r0 === 'an-lenta') { const y = scrollY; if (y > leA - innerHeight && y < leA + lePut + innerHeight) leKadr(); return; }
+    if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const rt = sc.getBoundingClientRect(); if (rt.bottom > -300 && rt.top < innerHeight + 300) kadr(); proverka(); }); };
+  addEventListener('scroll', naScroll, {passive: true});
+  if (LV === 'palec') { let tronul = false;
+    pin.addEventListener('scroll', () => { if (r0 === 'an-lenta') lePal(); }, {passive: true});
+    pin.addEventListener('touchstart', () => { tronul = true; pin.classList.remove('le-kivok'); }, {passive: true});
+    pin.addEventListener('animationend', (e) => { if (e.animationName === 'dkKivok') pin.classList.remove('le-kivok'); });
+    if (window.IntersectionObserver) { const io = new IntersectionObserver((z) => { if (z[0].isIntersecting && r0 === 'an-lenta') { io.disconnect();
+      if (!tronul && pin.scrollLeft < 2) pin.classList.add('le-kivok'); } }, {threshold: .6}); io.observe(pin); } }
+  // пересчёт — только когда меняется ширина (поворот телефона); панели Safari при листании меняют только высоту — их не замечаем
+  let w0 = innerWidth; addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; requestAnimationFrame(nastroit); } });
+  addEventListener('load', () => { nastroit(); proverka(); });
+  // страница выше блока стала выше или ниже (раскрылась плашка, догрузился шрифт) — ленте заново сказать, на каком месте листания она едет
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(leDiap)).observe(document.body);
+  if (document.fonts) document.fonts.ready.then(nastroit);
+  new MutationObserver(() => requestAnimationFrame(() => { nastroit(); proverka(); avto(); })).observe(s, {attributes: true, attributeFilter: ['class']});
+  // ручки образца (--dk-*) — пересчёт; остальные изменения стиля страницы (например, высота окна брони) блок не трогают
+  const dkStil = () => [...kor.style].filter((n) => n.startsWith('--dk-')).map((n) => n + ':' + kor.style.getPropertyValue(n)).join(';');
+  let dk0 = dkStil(); new MutationObserver(() => { const x = dkStil(); if (x !== dk0) { dk0 = x; requestAnimationFrame(nastroit); } }).observe(kor, {attributes: true, attributeFilter: ['style']});
+  new MutationObserver(() => requestAnimationFrame(nastroit)).observe(pin, {childList: true, subtree: true, characterData: true});
+  // для образца: «Анимация ещё раз»
+  window.__DK = {snova: () => {
+    if (r0 === 'an-raskl') { sygrano = false; kuchka(); requestAnimationFrame(() => { sygrano = true; razlozhit(); }); }
+    else if (r0 === 'an-veer') { sygrano = false; kadr(); setTimeout(() => { sygrano = true; kadr(); avto(); }, 60); }
+    else proverka(); }};
+  nastroit(); proverka(); } }
+</script>
+<div class="chisto-pustoe">конец проверки</div>
+<div class="chisto-pustoe"></div>
+</body></html>

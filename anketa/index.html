@@ -515,7 +515,7 @@ let tek='vhod',napr=1;
 const naiti=id=>T.q.find(q=>q.id===id);
 function idti(shag){const s=spisok(),k=Math.max(0,s.indexOf(tek));const n=s[Math.max(0,Math.min(s.length-1,k+shag))];
  const qa=naiti(tek),qb=naiti(n);if(shag>0&&qa&&qb&&qa.ch!==qb.ch)ZV.chast();
- napr=shag;tek=n;zapMesto({ekran:tek});risovat(true)}
+ const bylo=tek;napr=shag;tek=n;zapMesto({ekran:tek});risovat(true);if(STR){hodSohr();if(shag>0&&naiti(bylo)&&naiti(tek))chernovik()}}
 function otkryt(id){pilShag=-1;$('pil-kto').className='pil-kto';$('pil-kto').dataset.osn='';zapMesto({pilShag:-1});pilTaim.forEach(clearTimeout);$('sloy').classList.remove('stop');$('pil').className='pil';$('ank').classList.remove('tiho');zanyat=false;zhdet=null;napr=1;tek=id;zapMesto({ekran:tek});risovat(true)}
 
 /* ---------- РИСОВАНИЕ ТЕЛЕФОНА ---------- */
@@ -932,13 +932,18 @@ function migr(t){t.q=t.q||[];if((t.ver||0)<2){const q1=t.q.find(x=>x.id==='q1');
   const q=t.q.find(x=>x.id==='q25');if(q&&q.tip==='multi'){const pil=(q.p&&q.p[0])?q.p[0].slice():['',''];['v','pod','ot','otmin','otph'].forEach(k=>delete q[k]);
    q.tip='text';q.min=100;q.ph='Например: обрезает слова и теряется смысл, выглядит как ИИ, ставит элементы некрасиво, приходится всё переделывать…';q.gol='Удобнее голосом — нажми 🎙 в поле';q.p=[pil]}
   t.ver=15}
+ if((t.ver||0)<16){/* 11.12 08:33 — «бесит в монтаже» от 200 знаков, «неприемлемые косяки» — вдвое больше (200), в «что есть» — просто «Claude» (слово владельца) */
+  const q8=t.q.find(x=>x.id==='q8');if(q8&&(q8.min||0)<200)q8.min=200;
+  const q25=t.q.find(x=>x.id==='q25');if(q25&&(q25.min||0)<200)q25.min=200;
+  const q15=t.q.find(x=>x.id==='q15');if(q15&&q15.v)q15.v=q15.v.map(x=>x==='подписка Claude'?'Claude':x);
+  t.ver=16}
  t.fin={...kopiya(ISHOD.fin),...(t.fin||{})};t.vhod={...kopiya(ISHOD.vhod),...(t.vhod||{})};t.uzhe={...kopiya(ISHOD.uzhe),...(t.uzhe||{})};t.kolvo={...kopiya(ISHOD.kolvo),...(t.kolvo||{})};return t}
 function vosst(st){if(!st)return;try{const t=JSON.parse(st.teksty);if(t&&t.q&&t.vhod&&t.fin){T={...kopiya(ISHOD),...migr(t)};setTimeout(zapis,1500)}}catch(e){}try{const pr=JSON.parse(st.ruchki)||{};R={...RISHOD,...pr};if(!pr.finV2){R.finVid='bezh';R.finV2=1};if(!pr.finV3){if(R.finRasp&&R.finRasp.glaz){const f={...R.finRasp};delete f.glaz;R.finRasp=f}R.finV3=1};if(R.akBezh==='#D97757')R.akBezh=RISHOD.akBezh;if(R.plashka==='Ответь честно — от этого зависит, какой будет программа')R.plashka=RISHOD.plashka}catch(e){}try{C={...CISHOD,...JSON.parse(st.cifry||'{}')}}catch(e){}}
 
 /* ---------- СТРАНИЦА АНКЕТЫ: вход, защита от второго раза, отправка ---------- */
 const ANK_PAMYAT='rilsomet-anketa',ANK_OCHERED='rilsomet-anketa-ochered';
 const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},lss=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
-function sobratOtvety(){const c=schet(),otv=[];
+function sobratOtvety(gotovo){const c=schet(),otv=[];
  T.q.filter(vidno).forEach(q=>{const txt=(A['txt_'+q.id]||'').trim();let otvet='';
   if(q.tip==='one')otvet=A[q.id]!=null?(q.v[A[q.id]]||''):'';
   else if(q.tip==='multi'||q.tip==='check')otvet=(A[q.id]||[]).map(k=>q.v[k]).join('; ');
@@ -946,13 +951,33 @@ function sobratOtvety(){const c=schet(),otv=[];
   else if(q.tip==='text')otvet=txt;
   otv.push({id:q.id,vopros:String(q.t||'').replace(/\*/g,'').replace(/\s*\n\s*/g,' '),otvet,svoimi:q.tip==='text'?'':txt})});
  const q15=naiti('q15'),est=A.q15||[];
- return {tip:'anketa',kogda:new Date().toISOString(),imya:KTO.imya,tg:KTO.tg,tel:KTO.tel,cid:KTO.cid,otvety:otv,
+ const qs=spisok().filter(x=>x.startsWith('q')),nn=qs.indexOf(tek)+1,qt=naiti(tek);
+ const st=gotovo?'Заполнил до конца':'Остановился: '+nn+' из '+qs.length+' — '+String((qt&&qt.t)||'').replace(/\*/g,'').replace(/\s*\n\s*/g,' ').slice(0,90);
+ return {tip:'anketa',aid:aid(),status:gotovo?'gotovo':'chernovik',statusTekst:st,kogda:new Date().toISOString(),imya:KTO.imya,tg:KTO.tg,tel:KTO.tel,cid:KTO.cid,otvety:otv,
   cifry:{rolikovMes:c.rol,minutMes:c.minMes!=null?Math.round(c.minMes):null,chasovMes:c.chasy,cena:c.cena,ekonMes:c.ekon,ekonGod:c.ekonGod,estMac:!!q15&&est.some(k=>q15.v[k]==='Mac')},
   otkuda:(KTO.ya?'test · владелец · ':'')+(/\/proba\//.test(location.pathname)?'проверочная копия · ':'')+'анкета',stranica:location.href.split('#')[0]}}
 const ochered=()=>{try{return JSON.parse(lsg(ANK_OCHERED)||'[]')}catch(e){return []}};
-function slat(){if(!STR||!STR.pochta)return;const o=ochered();if(!o.length)return;
- o.forEach(z=>fetch(STR.pochta,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(z)})
-  .then(r=>{if(r.ok||r.type==='opaque'){lss(ANK_OCHERED,JSON.stringify(ochered().filter(x=>x.kogda!==z.kogda)))}}).catch(()=>{}))}
+/* шлём по одной и по порядку: следующая — только когда почтальон ответил на предыдущую (иначе старый черновик мог бы прийти позже нового) */
+let letit=false;
+function slat(){if(!STR||!STR.pochta||letit)return;const z=ochered()[0];if(!z)return;letit=true;
+ fetch(STR.pochta,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(z)})
+  .then(r=>{if(r.ok||r.type==='opaque'){lss(ANK_OCHERED,JSON.stringify(ochered().filter(x=>x.kogda!==z.kogda)))}}).catch(()=>{})
+  .finally(()=>{letit=false;const s=ochered()[0];if(s&&s.kogda!==z.kogda)slat()})}
+/* в очередь: прошлая неотправленная версия этой же анкеты больше не нужна — её заменяет новая (в ней все ответы) */
+function vOchered(z){lss(ANK_OCHERED,JSON.stringify(ochered().filter(x=>!x.aid||x.aid!==z.aid).concat(z)));slat();setTimeout(slat,5000);setTimeout(slat,30000)}
+/* ход анкеты (11.12, слово владельца): номер анкеты, ответы и экран — в памяти браузера; вернулся — тот же вопрос со своими ответами.
+   После каждого «Дальше» — черновик в таблицу (та же строка, статус «Остановился: N из M — вопрос»); на финале — «Заполнил до конца». */
+const ANK_ID='rilsomet-anketa-id',ANK_HOD='rilsomet-anketa-hod',ANK_OTKR='rilsomet-anketa-otkryl';
+const sluch=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}};
+function aid(){let i=lsg(ANK_ID);if(!i){i=sluch();lss(ANK_ID,i)}return i}
+function hodSohr(){if(!STR||!naiti(tek))return;lss(ANK_HOD,JSON.stringify({id:aid(),A,tek}))}
+function hodVzyat(){try{const h=JSON.parse(lsg(ANK_HOD)||'null');return h&&h.A&&h.tek&&h.id&&h.id===lsg(ANK_ID)?h:null}catch(e){return null}}
+function chernovik(){if(!STR||!STR.pochta)return;vOchered(sobratOtvety(false))}
+/* «Открыли анкету» — только цифра (лист «Заходы», без личных данных), один раз с этого браузера */
+function otkryl(){if(!STR||!STR.pochta||lsg(ANK_OTKR))return;lss(ANK_OTKR,'1');
+ const otk=(KTO.ya?'test · владелец · ':'')+(/\/proba\//.test(location.pathname)?'проверочная копия · ':'')+'анкета';
+ try{fetch(STR.pochta,{method:'POST',mode:'no-cors',credentials:'omit',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},
+  body:JSON.stringify({tip:'zahod',sobytie:'anketa',otkuda:otk,ustr:matchMedia('(pointer:coarse)').matches?'telefon':'kompyuter'})}).catch(()=>{})}catch(e){}}
 /* после отправки — «звонок» в ChatPlace: бот сам пишет «Спец условия за тобой» и ставит метку «рилсомёт: анкета» (тогда сообщение
    «Даю спец условия» через час после брони не придёт). Только если человек пришёл из бота (есть номер в боте). Нет ответа — очередь
    в памяти браузера, ещё раз через 5 и 30 секунд и при следующем заходе. Повторы ChatPlace отсекает сам (по номеру, 7 дней). */
@@ -962,10 +987,11 @@ function botSlat(){if(!STR||!STR.botAnketa)return;botOch().forEach(z=>fetch(STR.
   body:JSON.stringify({cid:z.cid,klyuch:z.klyuch,sobytie:'anketa'})}).then(r=>r.json()).then(j=>{if(j&&j.success)lss(BOT_OCH,JSON.stringify(botOch().filter(x=>x.id!==z.id)))}).catch(()=>{}))}
 function botu(){if(!STR||!STR.botAnketa||!KTO.cid)return;const id=Date.now()+'';
  lss(BOT_OCH,JSON.stringify(botOch().concat({id,cid:KTO.cid,klyuch:KTO.ya?KTO.cid+'-'+id:KTO.cid})));botSlat();setTimeout(botSlat,5000);setTimeout(botSlat,30000)}
-function otpravit(){const z=sobratOtvety();window.__ANKETA_OTVET=z;if(!KTO.ya)lss(ANK_PAMYAT,z.kogda);
+function otpravit(){const z=sobratOtvety(true);window.__ANKETA_OTVET=z;if(!KTO.ya)lss(ANK_PAMYAT,z.kogda);
+ lss(ANK_HOD,'');lss(ANK_ID,'');
  botu();
  if(!STR.pochta){console.log('Анкета (почтальон ещё не подключён):',z);return}
- lss(ANK_OCHERED,JSON.stringify(ochered().concat(z)));slat();setTimeout(slat,5000);setTimeout(slat,30000)}
+ vOchered(z)}
 /* фон страницы на телефоне = фон экрана анкеты (меняется плавно: обычный → бежевый → финал) */
 let fonT=0;function fonStr(){const m=document.querySelector('meta[name=theme-color]'),t0=performance.now();cancelAnimationFrame(fonT);
  (function sh(){const c=getComputedStyle(EK).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'){document.documentElement.style.setProperty('--str-fon',c);if(m)m.content=c}if(performance.now()-t0<700)fonT=requestAnimationFrame(sh)})()}
@@ -981,16 +1007,17 @@ function stranica(){document.documentElement.classList.add('str');
  C.imya=KTO.imya;pravka=false;stop=false;
  /* уже отвечал (этот телефон помнит) — экран «Уже ответил»; брони нет — сначала окно брони на сайте, потом обратно сюда. Устройства владельца (?ya=1) — можно проходить сколько угодно */
  const pokaz=ek=>{tek=ek;primenit();risovat(false);slat();botSlat()};
+ const nachalo=()=>{otkryl();const h=hodVzyat();if(h){A=h.A;if(spisok().includes(h.tek))return pokaz(h.tek);A={}}pokaz('vhod')};
  const naBron=()=>{const p=['bron','anketa=1'];[['u',KTO.tg],['c',KTO.cid],['n',KTO.imya],['t',KTO.tel]].forEach(([k,v])=>{if(v)p.push(k+'='+encodeURIComponent(v))});location.replace((STR.sait||'../')+'#'+p.join('&'))};
- if(KTO.ya)return pokaz('vhod');
+ if(KTO.ya)return nachalo();
  if(lsg(ANK_PAMYAT))return pokaz('uzhe');
  const lokBron=!!lsg('rilsomet-bron');
  /* с другого телефона или браузера память пустая — спрашиваем таблицу по нику и номеру в боте: есть ли бронь и анкета (только да / нет). Не ответила за 3 с — решаем по памяти этого браузера */
  if(STR.pochta&&(KTO.tg||KTO.cid)){primenit();const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),3000);
   fetch(STR.pochta+'?proverka=1&tg='+encodeURIComponent(KTO.tg)+'&cid='+encodeURIComponent(KTO.cid),{credentials:'omit',signal:ctl.signal}).then(r=>r.json())
-   .then(o=>{clearTimeout(t);if(o&&o.anketa){lss(ANK_PAMYAT,'по таблице');return pokaz('uzhe')}if(lokBron||(o&&o.bron)){if(!lokBron)lss('rilsomet-bron','по таблице');return pokaz('vhod')}naBron()})
-   .catch(()=>{clearTimeout(t);lokBron?pokaz('vhod'):naBron()});return}
- lokBron?pokaz('vhod'):naBron()}
+   .then(o=>{clearTimeout(t);if(o&&o.anketa){lss(ANK_PAMYAT,'по таблице');return pokaz('uzhe')}if(lokBron||(o&&o.bron)){if(!lokBron)lss('rilsomet-bron','по таблице');return nachalo()}naBron()})
+   .catch(()=>{clearTimeout(t);lokBron?nachalo():naBron()});return}
+ lokBron?nachalo():naBron()}
 if(STR){stranica()}else{
 let lokal=null;try{lokal=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 if(!lokal){try{const s=JSON.parse(localStorage.getItem('ril-anketa')||'null');if(s&&s.T)lokal={teksty:JSON.stringify(s.T),ruchki:JSON.stringify(s.R||{}),cifry:'{}',vremya:''}}catch(e){}}

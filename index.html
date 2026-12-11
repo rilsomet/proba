@@ -794,7 +794,7 @@ document.getElementById('vs-otkr').addEventListener('click', (e) => { const o = 
 if (document.documentElement.classList.contains('k-schet')) { s.classList.add('otkryto'); document.getElementById('vs-otkr').setAttribute('aria-expanded', true);
   // листаем, как только готовы шрифты (не дольше 1 с), — не ждём видео; когда догрузится всё, поправляем место, если человек сам ещё не листал
   let sam = false; ['touchstart', 'wheel', 'keydown'].forEach((e) => addEventListener(e, () => { sam = true; }, {once: true, passive: true}));
-  const kSchetu = () => { if (!sam) scrollTo({top: scrollY + s.getBoundingClientRect().top - 60}); };
+  const kSchetu = () => { if (!sam) scrollTo({top: scrollY + s.getBoundingClientRect().top - 60, behavior: 'instant'}); };
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 1000))]).then(() => setTimeout(kSchetu, 100));
   if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(kSchetu, 100), {once: true}); }
 narStroki(); narPolz(); schet();

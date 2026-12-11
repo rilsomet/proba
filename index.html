@@ -796,7 +796,7 @@ if (document.documentElement.classList.contains('k-schet')) { s.classList.add('o
   // листаем, как только готовы шрифты (не дольше 1 с), — не ждём видео; когда догрузится всё, поправляем место, если человек сам ещё не листал
   let sam = false; ['touchstart', 'wheel', 'keydown'].forEach((e) => addEventListener(e, () => { sam = true; }, {once: true, passive: true}));
   // пока сайт не встал на калькулятор, его не видно (иначе мелькает оффер и потом скачок — слово владельца 11.12 15:24); не дольше 2,5 с
-  const kSchetu = () => { if (!sam) scrollTo({top: scrollY + s.getBoundingClientRect().top - 76, behavior: 'instant'}); requestAnimationFrame(() => document.documentElement.classList.add('k-schet-gotovo')); };
+  const kSchetu = () => { if (!sam) scrollTo({top: scrollY + s.getBoundingClientRect().top - 76, behavior: 'instant'}); document.documentElement.classList.add('k-schet-gotovo'); };
   Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() => setTimeout(kSchetu, 50));
   if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(kSchetu, 100), {once: true}); }
 narStroki(); narPolz(); schet();

@@ -1156,8 +1156,8 @@ html.br-otkr,html.br-otkr body{background-color:#A4A3A3}
   // Ник: человек часто вставляет не ник, а ссылку на свой профиль (https://t.me/ivan, t.me/ivan, telegram.me/ivan) —
   // оставляем только сам ник, иначе в таблице «@https://t.me/ivan», а повтор брони и защита анкеты по нику не срабатывают (проверка 11.12).
   const chistyNik = (v) => { let n = String(v).replace(/\s/g, '').replace(/^@+/, ''); const m = n.match(/^(?:https?:\/\/)?(?:www\.)?(?:t|telegram)\.(?:me|dog)\/(.*)$/i); if (m) n = m[1].split(/[/?#]/)[0].replace(/^@+/, ''); return n; };
-  // один «@» в нике и один «+7» в телефоне, даже если человек вставил своё
-  f.addEventListener('input', (e) => { const x = e.target; if (x.name === 'tg' && x.value) { x.value = '@' + chistyNik(x.value); f.classList.toggle('nik-osh', nikOsh(x.value, false)); } if (x.name === 'tel') x.value = x.value.replace(/^\+7\s*(\+7|8)\s*/, '+7 ').replace(/^\+7\s*\+/, '+').replace(/^\+7\s*0/, '0'); // свой код страны (+380, +62…) или местный номер с 0 — «+7» не лепим (12.12) proverit(); });
+  // один «@» в нике и один «+7» в телефоне, даже если человек вставил своё; свой код страны (+380, +62…) или местный номер с 0 — «+7» не лепим (12.12)
+  f.addEventListener('input', (e) => { const x = e.target; if (x.name === 'tg' && x.value) { x.value = '@' + chistyNik(x.value); f.classList.toggle('nik-osh', nikOsh(x.value, false)); } if (x.name === 'tel') x.value = x.value.replace(/^\+7\s*(\+7|8)\s*/, '+7 ').replace(/^\+7\s*\+/, '+').replace(/^\+7\s*0/, '0'); proverit(); });
   f.querySelectorAll('.br-per button').forEach((b) => b.addEventListener('click', () => { kak = b.dataset.v; f.querySelectorAll('.br-per button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); proverit(); }));
   const nnSet = (v) => { netNika = v; f.classList.toggle('net-nika', v); f.querySelectorAll('.nn-per button').forEach((b) => { const on = (b.dataset.nn === '1') === v; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     if (v) { f.elements.tg.value = ''; f.classList.remove('nik-osh'); } proverit(); };

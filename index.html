@@ -32,28 +32,28 @@
   else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) k.classList.add('vst-idet'); }</script>
 <script>
 // Загрузчик первой анимации (слово владельца 14.12 12:19): человек сразу видит идеальную картинку — пока видео и картинки первой
-// сцены не пришли, оффер стоит по центру, под ним полоска «загружаю» (вступление ждёт window.__ZAGR.gotovo, не дольше ZAGR_MAX).
-// Видео скачиваются целиком (с подсчётом процентов) и играют из памяти телефона — посреди анимации ничего не догружается.
-// Остальные блоки сайта грузятся потом, сами. Новое видео или картинка начала сцены — дописать в VIDEO / KARTINKI.
+// сцены не готовы, оффер стоит по центру, под ним полоска «загружаю» (вступление ждёт window.__ZAGR.gotovo, не дольше ZAGR_MAX).
+// 14.12 12:45: видео готовим НАСТОЯЩИМИ элементами (а не копией в памяти — на iPhone такая копия стояла одним кадром): тихо играют
+// за кадром, пока не загрузятся настолько, что пойдут без остановок (canplaythrough), потом встают на начало; анимация берёт эти же
+// видео (window.__ZAGR.video). iPhone в режиме энергосбережения не даёт видео играть самому — тогда не ждём. Новое видео или
+// картинка начала сцены — дописать в VIDEO / KARTINKI.
 { const ZAGR_MAX = 12000, PUT = 'demo/';
   const VIDEO = ['rolik.mp4', 'gotovyy.mp4'];
   const KARTINKI = ['rolik-kadr.jpg', 'gotovyy-kadr.jpg', 'sklad/galereya-1.jpg', 'sklad/galereya-2.jpg', 'sklad/galereya-3.jpg', 'sklad/galereya-4.jpg',
     'sklad/galereya-5.jpg', 'sklad/galereya-6.jpg', 'sklad/galereya-7.jpg', 'sklad/galereya-8.jpg', 'sklad/okno-pravki-na-vsyu-shirinu.png'];
-  const Z = window.__ZAGR = {blob: {}, dolya: 0, gotovo: null};
+  const Z = window.__ZAGR = {video: {}, dolya: 0, gotovo: null};
   const ves = {}, prishlo = {};
-  const schet = () => { let a = 0, b = 0; for (const k in ves) { a += prishlo[k] || 0; b += ves[k]; } Z.dolya = b ? Math.min(1, a / b) : 0; if (Z.naDolyu) Z.naDolyu(Z.dolya); };
-  const otmena = window.AbortController ? new AbortController() : null;
-  const video = (f) => { ves[f] = 1100000;
-    return fetch(PUT + f, otmena ? {signal: otmena.signal} : {}).then(async (r) => {
-      if (!r.ok) throw new Error(r.status); const n = +r.headers.get('content-length'); if (n) ves[f] = n;
-      if (!r.body || !r.body.getReader) { const b = await r.blob(); prishlo[f] = ves[f]; schet(); return b; }
-      const rd = r.body.getReader(), kuski = []; let got = 0;
-      for (;;) { const {done, value} = await rd.read(); if (done) break; kuski.push(value); got += value.length; prishlo[f] = got; schet(); }
-      return new Blob(kuski, {type: 'video/mp4'}); })
-      .then((b) => { Z.blob[PUT + f] = URL.createObjectURL(b); }).catch(() => {}); };
-  const kartinka = (f) => { ves[f] = 60000; return new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => { prishlo[f] = ves[f]; schet(); ok(); }; i.src = PUT + f; }); };
+  const schet = () => { let a = 0, b = 0; for (const k in ves) { a += ves[k] * Math.min(1, prishlo[k] || 0); b += ves[k]; } Z.dolya = b ? Math.min(1, a / b) : 0; if (Z.naDolyu) Z.naDolyu(Z.dolya); };
+  const video = (f) => new Promise((ok) => { ves[f] = 8; let gotov = false;
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = PUT + f; Z.video[PUT + f] = v;
+    const hod = () => { try { if (v.duration && v.buffered.length) prishlo[f] = v.buffered.end(v.buffered.length - 1) / v.duration; } catch (e) {} schet(); };
+    const est = () => { if (gotov) return; gotov = true; prishlo[f] = 1; schet(); v.pause(); try { v.currentTime = 0; } catch (e) {} ok(); };
+    v.addEventListener('progress', hod); v.addEventListener('canplaythrough', est); v.addEventListener('error', est);
+    const pl = v.play(); if (pl && pl.catch) pl.catch(() => est()); });
+  const kartinka = (f) => { ves[f] = 0.3; return new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => { prishlo[f] = 1; schet(); ok(); }; i.src = PUT + f; }); };
   const vse = Promise.all([...VIDEO.map(video), ...KARTINKI.map(kartinka)]);
-  Z.gotovo = Promise.race([vse, new Promise((ok) => setTimeout(() => { if (otmena) otmena.abort(); ok(); }, ZAGR_MAX))]);
+  Z.gotovo = Promise.race([vse, new Promise((ok) => setTimeout(ok, ZAGR_MAX))]);
 }
 </script>
 <style>
@@ -1542,7 +1542,7 @@ body.zv-obv .zv-kn{background:transparent;color:var(--sin);box-shadow:inset 0 0 
 <p class="pv-snoska">* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России</p>
 </footer>
 
-<script src="demo/demo.js?v=2026-12-14b"></script><!-- ?v= — новая версия анимации доходит сразу, без старой копии в памяти браузера; поменял demo.js — поменяй дату -->
+<script src="demo/demo.js?v=2026-12-14c"></script><!-- ?v= — новая версия анимации доходит сразу, без старой копии в памяти браузера; поменял demo.js — поменяй дату -->
 <script>
 // первая анимация стартует, когда шрифт оффера уже пришёл: её видео (~2 МБ) не отнимают у телефона первые секунды —
 // оффер появляется сразу и при первом заходе (замечание владельца 08.12 11:55); пока идёт вступление, сцену всё равно не видно

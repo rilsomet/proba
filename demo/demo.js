@@ -1322,13 +1322,12 @@ ${c(BOK, 71, 106, 43, 200, 71)}<div class="${PR}-url" style="left:306px;top:80px
       const api = make(stage, data);
       let vbox = null, gotovyy = null, syroe = null;
       const video = (src, kadr) => {
-        const v = document.createElement("video");
-        Object.assign(v, { muted: true, playsInline: true, preload: "auto" });
+        // загрузчик страницы уже подготовил это видео (загружено, стоит на начале) — берём его же; нет — создаём сами
+        const gotovoe = window.__ZAGR && window.__ZAGR.video && window.__ZAGR.video[src];
+        const v = gotovoe || document.createElement("video");
+        Object.assign(v, { muted: true, playsInline: true, preload: "auto", loop: false });
         if (kadr) v.poster = kadr;
-        // видео уже скачано загрузчиком страницы — играет из памяти; не вышло (старый браузер) — обычная ссылка
-        const izPamyati = window.__ZAGR && window.__ZAGR.blob[src];
-        v.src = izPamyati || src;
-        if (izPamyati) v.addEventListener("error", () => { if (v.src !== src) v.src = src; }, { once: true });
+        if (!gotovoe) v.src = src;
         v.setAttribute("muted", "");
         v.setAttribute("playsinline", "");
         v.style.cssText = "position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover";

@@ -379,6 +379,10 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .dp-zvuk svg{width:18px;height:18px}.dp-zvuk .zv-vkl{display:none}
 .dp.zvuk-on .dp-zvuk .zv-vkl{display:block}.dp.zvuk-on .dp-zvuk .zv-vykl{display:none}
 .dp.bez-zvuka .dp-zvuk{display:none}
+/* браузер пока не дал звук — кнопка мягко пульсирует, зовёт нажать */
+.dp.zhdu-zvuk .dp-zvuk{animation:dpZvuk 1.6s ease-in-out infinite}
+@keyframes dpZvuk{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}60%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.dp.zhdu-zvuk .dp-zvuk{animation:none}}
 /* пункты — две колонки: цифры ровно одна под другой, текст начинается с одного места */
 .dp-sp{list-style:none;margin:var(--dp-sp-otst) 0 0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px}
 .dp-sp li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;padding:var(--dp-str-pole) 0;border-top:1px solid var(--tr);font-size:var(--dp-str);line-height:1.25;color:var(--x)}
@@ -561,8 +565,15 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   const HLSJS = 'demo/dp/hls.min.js'; // hls.js 1.5.20 (Apache-2.0), своим файлом — без чужих серверов
   let hlsZagr = null;
   const hlsLib = () => hlsZagr || (hlsZagr = new Promise((ok, ne) => { const x = document.createElement('script'); x.src = HLSJS; x.onload = () => ok(window.Hls); x.onerror = ne; document.head.appendChild(x); }));
-  let tek = 0, vidno = false, zvuk = false, blizko = false; const ruchnaya = new Set();
-  const pusk = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // звук (слово владельца 21.12 08:53): со звуком сразу. Браузеры (особенно iPhone) не дают видео играть со звуком, пока человек
+  // ни разу не нажал на страницу; тогда видео идёт без звука, кнопка звука мигает, а первое же нажатие где угодно на странице
+  // (или на само видео) включает звук — и дальше все видео идут со звуком.
+  let tek = 0, vidno = false, zvuk = true, blizko = false; const ruchnaya = new Set();
+  const znak = () => { const v = vid[tek]; const slyshno = zvuk && v && !v.muted; s.classList.toggle('zvuk-on', slyshno); s.classList.toggle('zhdu-zvuk', zvuk && !!v && v.muted && !v.paused);
+    s.querySelectorAll('.dp-zvuk').forEach((x) => x.setAttribute('aria-label', slyshno ? 'Выключить звук' : 'Включить звук')); };
+  const pusk = (v) => { v.muted = !zvuk; const p = v.play();
+    if (p && p.catch) p.catch((e) => { if (!v.muted && e && e.name === 'NotAllowedError') { v.muted = true; const q = v.play(); if (q && q.catch) q.catch(() => {}); } znak(); });
+    if (p && p.then) p.then(znak); else znak(); };
   const zapas = (v) => { const l = v.dataset.lite; if (!l || v.dataset.zapas) return; v.dataset.zapas = '1'; if (v.__hls) { v.__hls.destroy(); v.__hls = null; } v.src = l; v.load(); if (vidno && vid.indexOf(v) === tek) pusk(v); };
   const cherezHls = (v, u) => hlsLib().then((H) => { if (!H || !H.isSupported()) { v.src = u + '.m3u8'; return; }
     const h = new H({maxBufferLength: 10, startLevel: -1}); v.__hls = h; h.loadSource(u + '.txt'); h.attachMedia(v);
@@ -577,24 +588,32 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
   // выгрузить далёкое видео: освобождает память телефона; поверх снова встаёт первый кадр
   const vygr = (v, k) => { if (!v.dataset.est) return; delete v.dataset.est; v.pause(); if (v.__hls) { v.__hls.destroy(); v.__hls = null; } v.removeAttribute('src'); v.load(); ram[k].classList.remove('idet', 'pauza'); };
   const sosedi = () => vid.forEach((v, k) => { const d = Math.abs(k - tek); if (blizko && d <= 1) zagr(v); else if (d >= 3) vygr(v, k); });
-  const igrat = () => { sosedi(); vid.forEach((v, k) => { v.muted = !zvuk || k !== tek; if (vidno && k === tek && !ruchnaya.has(k)) pusk(v); else if (!v.paused) v.pause(); }); };
+  const igrat = () => { sosedi(); vid.forEach((v, k) => { if (k !== tek) { if (!v.paused) v.pause(); v.muted = true; } });
+    const v = vid[tek]; if (vidno && !ruchnaya.has(tek)) pusk(v); else if (!v.paused) v.pause(); znak(); };
+  // первое нажатие на странице — звук разрешён: текущее видео сразу со звуком
+  // по самому видео и кнопке звука решает их собственное нажатие
+  const razreshit = (e) => { if (!zvuk || (e && e.target && e.target.closest && e.target.closest('#dp .dp-v'))) return; const v = vid[tek]; if (v && v.muted && !v.paused && vidno) { v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; znak(); }); znak(); } };
+  ['pointerup', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, razreshit, {capture: true, passive: true}));
   vid.forEach((v, k) => { v.addEventListener('playing', () => { ram[k].classList.add('idet'); ram[k].classList.remove('pauza'); });
-    v.addEventListener('pause', () => { if (ruchnaya.has(k)) ram[k].classList.add('pauza'); }); });
+    v.addEventListener('pause', () => { if (ruchnaya.has(k)) ram[k].classList.add('pauza'); }); v.addEventListener('volumechange', () => { if (k === tek) znak(); }); });
   // какая карточка на экране — ближайшая к месту, куда лента прилипает
   const mesta = () => sl.map((x) => Math.min(x.offsetLeft - sl[0].offsetLeft, lenta.scrollWidth - lenta.clientWidth));
   const kakaya = () => { const m = mesta(), y = lenta.scrollLeft; let b = 0; m.forEach((p, i) => { if (Math.abs(p - y) < Math.abs(m[b] - y)) b = i; }); return b; };
   const kK = (n) => lenta.scrollTo({left: mesta()[n], behavior: 'smooth'});
-  let tm = 0;
-  lenta.addEventListener('scroll', () => { if (lenta.scrollLeft > 8) s.classList.add('listali'); clearTimeout(tm); tm = setTimeout(() => { const k = kakaya(); if (k !== tek) { tek = k; ruchnaya.delete(k); tch.forEach((t, i) => t.classList.toggle('on', i === k)); igrat(); } }, 80); }, {passive: true});
+  // смена видео — сразу, как только лента перевалила за середину к соседнему (не ждём, пока доедет): прошлое тут же встаёт, новое тут же идёт
+  let kadrL = 0;
+  lenta.addEventListener('scroll', () => { if (lenta.scrollLeft > 8) s.classList.add('listali'); if (kadrL) return;
+    kadrL = requestAnimationFrame(() => { kadrL = 0; const k = kakaya(); if (k !== tek) { tek = k; ruchnaya.delete(k); tch.forEach((t, i) => t.classList.toggle('on', i === k)); igrat(); } }); }, {passive: true});
   new IntersectionObserver((z) => { if (z[0].isIntersecting && !blizko) { blizko = true; sosedi(); } }, {rootMargin: '1200px 0px'}).observe(lenta);
   new IntersectionObserver((z) => { vidno = z[0].isIntersecting; igrat(); }, {threshold: .35}).observe(lenta);
-  s.querySelectorAll('.dp-zvuk').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); zvuk = !zvuk; s.classList.toggle('zvuk-on', zvuk);
-    s.querySelectorAll('.dp-zvuk').forEach((x) => x.setAttribute('aria-label', zvuk ? 'Выключить звук' : 'Включить звук'));
-    if (zvuk) ruchnaya.delete(tek); igrat(); }));
+  s.querySelectorAll('.dp-zvuk').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); const v = vid[tek];
+    const slyshno = zvuk && v && !v.muted; zvuk = !slyshno; v.muted = !zvuk; if (zvuk) { ruchnaya.delete(tek); zagr(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); } znak(); }));
   // нажатие на видео: своё — стоп / пуск; соседнее (торчащий край) — лента едет к нему
   sl.forEach((x, k) => x.addEventListener('click', (e) => { if (e.target.closest('.dp-zvuk') || e.target.closest('.dp-skr')) return;
     if (k !== tek) { kK(k); return; } if (!e.target.closest('.dp-v')) return;
-    const v = vid[k]; if (v.paused) { ruchnaya.delete(k); zagr(v); pusk(v); } else { ruchnaya.add(k); v.pause(); } }));
+    const v = vid[k]; if (v.paused) { ruchnaya.delete(k); zagr(v); pusk(v); }
+    else if (zvuk && v.muted) { v.muted = false; znak(); } // шло без звука (браузер не дал) — первое нажатие включает звук, а не паузу
+    else { ruchnaya.add(k); v.pause(); } znak(); }));
   // перемотка: тянешь пальцем по линии — видео встаёт на это место; время — минуты:секунды (обновляется по ходу видео, без лишних перерисовок)
   const mmss = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
   sl.forEach((x, k) => { const o = x.querySelector('.dp-skr'), tr = o.querySelector('.dp-tr'), v = vid[k], t1 = o.querySelectorAll('.dp-t1'), t2 = o.querySelectorAll('.dp-t2'), puz = o.querySelector('.dp-puz');

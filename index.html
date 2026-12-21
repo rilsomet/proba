@@ -362,11 +362,15 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 .dp-v.idet .dp-kadr{opacity:0}
 .dp-v{cursor:pointer}
 .dp-pil,.dp-zvuk{z-index:2}
+/* iPhone (Safari) рисует идущее видео отдельным слоем поверх соседей, даже с z-index: кнопка звука мелькала и пропадала
+   (замечание владельца 21.12 08:48). Видео — в самый низ (z-index 0), всё, что лежит поверх, — на свой слой (translateZ) */
+.dp-v video{z-index:0}
+.dp-kadr,.dp-pil,.dp-zvuk,.dp-skr{-webkit-transform:translateZ(0);transform:translateZ(0)}
 /* стоп / пуск нажатием на видео: на паузе посередине значок «пуск» */
 .dp-pusk{position:absolute;left:50%;top:50%;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;
- background:rgba(0,0,0,.45);color:#FFFFFF;opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s;pointer-events:none}
+ background:rgba(0,0,0,.45);color:#FFFFFF;opacity:0;transform:translateZ(0) scale(.85);transition:opacity .2s,transform .2s;pointer-events:none}
 .dp-pusk svg{width:30px;height:30px;margin-left:3px}
-.dp-v.pauza .dp-pusk{opacity:1;transform:none}
+.dp-v.pauza .dp-pusk{opacity:1;transform:translateZ(0)}
 .dp-pil{position:absolute;left:var(--dp-pil-otst);top:var(--dp-pil-otst);padding:5px 11px;border-radius:980px;font-size:var(--dp-pil);font-weight:500;line-height:1.2;
  background:rgba(0,0,0,.45);color:#FFFFFF}
 .dp-po .dp-pil{background:var(--a)}
@@ -438,7 +442,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <div class="dp-k">
 <div class="dp-shapka">
 <p class="dp-m">до → после</p>
-<h2 id="dp-zag"><span class="tiho">Снял как есть<br>утром готовые Reels</span><br>без твоего участия</h2>
+<h2 id="dp-zag"><span class="tiho">Снимаешь как есть<br>он сам всё монтирует</span><br>без твоего участия</h2>
 </div>
 <div class="dp-lenta" id="dp-lenta">
 <article class="dp-sl dp-do" data-para="rey7628" aria-label="До: исходник">
@@ -461,7 +465,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <li><b>0</b><span>оговорок</span></li>
 <li><b>0</b><span>повторов</span></li>
 <li><b>✓</b><span>красивые субтитры</span></li>
-<li><b>✓</b><span>игра приёмов текста</span></li>
+<li><b>✓</b><span>топ-анимации</span></li>
 <li><b>✓</b><span>звуки в такт словам</span></li>
 <li><b>✓</b><span>музыка по смыслу</span></li>
 <li><b>1.2х</b><span>ускорение</span></li>
@@ -486,7 +490,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <li><b>0</b><span>оговорок</span></li>
 <li><b>0</b><span>повторов</span></li>
 <li><b>✓</b><span>красивые субтитры</span></li>
-<li><b>✓</b><span>игра приёмов текста</span></li>
+<li><b>✓</b><span>топ-анимации</span></li>
 <li><b>✓</b><span>звуки в такт словам</span></li>
 <li><b>✓</b><span>музыка по смыслу</span></li>
 <li><b>1.2х</b><span>ускорение</span></li>
@@ -511,7 +515,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <li><b>0</b><span>оговорок</span></li>
 <li><b>0</b><span>повторов</span></li>
 <li><b>✓</b><span>красивые субтитры</span></li>
-<li><b>✓</b><span>игра приёмов текста</span></li>
+<li><b>✓</b><span>топ-анимации</span></li>
 <li><b>✓</b><span>звуки в такт словам</span></li>
 <li><b>✓</b><span>музыка по смыслу</span></li>
 <li><b>1.2х</b><span>ускорение</span></li>
@@ -536,7 +540,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <li><b>0</b><span>оговорок</span></li>
 <li><b>0</b><span>повторов</span></li>
 <li><b>✓</b><span>красивые субтитры</span></li>
-<li><b>✓</b><span>игра приёмов текста</span></li>
+<li><b>✓</b><span>топ-анимации</span></li>
 <li><b>✓</b><span>звуки в такт словам</span></li>
 <li><b>✓</b><span>музыка по смыслу</span></li>
 <li><b>1.2х</b><span>ускорение</span></li>

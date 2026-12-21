@@ -56,16 +56,6 @@
   Z.gotovo = Promise.race([vse, new Promise((ok) => setTimeout(ok, ZAGR_MAX))]);
 }
 </script>
-<script>
-// Отладка видео на телефоне (21.12): только по ссылке с ?otladka=1 — посетители этого не видят. Внизу экрана — табличка по каждому
-// видео на странице: играет ли, сколько загружено, почему браузер не дал играть. Владелец присылает скриншот — видно причину.
-if (/[?&]otladka=1/.test(location.search)) addEventListener('DOMContentLoaded', () => {
-  // маленькая плашка в левом верхнем углу: только 6 видео «До / после», по строке на видео; сквозь неё можно нажимать
-  const box = document.createElement('pre'); box.style.cssText = 'position:fixed;left:6px;top:70px;z-index:2147483647;margin:0;padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.6);color:#7CFC9A;font:9px/1.3 ui-monospace,Menlo,monospace;pointer-events:none';
-  document.body.appendChild(box); const RS = ['нет', 'разм', 'кадр', 'чуть', 'всё'];
-  const zap = (v) => { try { for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= .3) return v.buffered.end(i).toFixed(0); } catch (e) {} return '0'; };
-  setInterval(() => { box.textContent = [...document.querySelectorAll('#dp video')].map((v, i) => (i + 1) + (v.paused ? ' ⏸ ' : ' ▶ ') + RS[v.readyState] + ' ' + zap(v) + 'с').join('\n'); }, 1000); });
-</script>
 <style>
 /* iPhone сам увеличивает шрифты на некоторых страницах — запрещаем, шрифты ровно как задано (21.12) */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}

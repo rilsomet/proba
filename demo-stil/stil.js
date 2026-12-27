@@ -226,7 +226,7 @@ function rilsometStil(host, put, rolik) {
   const flS = [[T.chat, [1290, 48, 175, 44]], [T.otpr, [834, 849, 36, 36]], [T.prog, [850, 50, 40, 40]], [T.panel, [1418, 50, 40, 40]], [T.obnov, [1010, 114, 38, 38]]]
     .map(([t, r]) => [t, el('div', 'st-fl', R(r) + ';opacity:0;background:rgba(0,0,0,.08)', scr)]);
 
-  const cur = el('div', 'st-cur', '', vin, '<svg width="64" height="78" viewBox="0 0 30 40"><path d="M3 2 L3 31 L10 24.5 L14.8 35.5 L19.6 33.4 L14.9 22.8 L24 22.8 Z" fill="#2A1D14" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><div class="pl">Claude</div>');
+  const cur = el('div', 'st-cur', '', vin, '<svg width="64" height="78" viewBox="0 0 30 40"><path d="M3 2 L3 31 L10 24.5 L14.8 35.5 L19.6 33.4 L14.9 22.8 L24 22.8 Z" fill="#2A1D14" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg><div class="pl">Рилсомёт</div>');
   const rip = el('div', 'st-rip', 'opacity:0', vin);
   const vel = el('div', 'st-vel', '', st);
 

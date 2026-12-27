@@ -138,7 +138,7 @@ body.sh-polosa .nav-pol{display:block}
 </style>
 <div class="nav-pol">Программа для Mac <span>· не курс</span></div>
 <header class="nav">
-<a class="znak" href="#verh"><span class="zn-t"><span class="zn-imya">Рилсомёт для Claude/Codex<span class="zn-mac">для Mac</span></span><span class="zn-pod">программа на macOS</span></span><span class="zn-metka">macOS</span></a>
+<a class="znak" href="#verh"><span class="zn-t"><span class="zn-imya">Рилсомёт<span class="zn-mac">для Mac</span></span><span class="zn-pod">программа для macOS</span></span><span class="zn-metka">macOS</span></a>
 <a class="mini" href="#bron">Занять место</a>
 </header>
 
@@ -191,27 +191,12 @@ body.sh-polosa .nav-pol{display:block}
 .bezpr svg{flex:none;width:calc(var(--bp-shrift) + 2px);height:calc(var(--bp-shrift) + 2px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* плитки: три чёрные + широкая чёрная плашка «Программа для Mac. Не курс» (слово владельца 08.12) */
 .fakty.chern .fakt{background:var(--pl-chern-fon);color:#fff}.fakty.chern .fakt span{color:var(--pl-chern-podp)}
-/* «~20р» — бежевым Scrapbook, подпись «за 1 Reels» (слово владельца 08.12 11:34, текст — 13.12) */
+/* «от 20р» — бежевым Scrapbook, подпись «за 1 Reels» (слово владельца 08.12 11:34, текст — 13.12) */
 .fakty .fakt.bezh b{color:var(--pl-bezh,#F6EEDC)}
 .fakt.shir{grid-column:1/-1;flex-direction:row;gap:6px;min-height:var(--pl-shir-vys)}
-/* «+ Claude / + Codex» в длинной плитке (слово владельца 14.12): шрифт и цвет — как были, сменяется только слово раз в --pk-pauza;
-   вид — класс у #pk-kx: pk-lenta (лента вверх) / pk-perev (переворот) / pk-proyav (проявление); длительность — --pk-t */
-:root{--pk-pauza:1.55s;--pk-t:.45s;--pk-sdvig:110%;--pk-razmyt:5px}
-.fakt.shir .pk-o{display:inline-grid;vertical-align:top;overflow:hidden;padding:.12em 0;margin:-.12em 0}
-.fakt.shir .pk-o.pk-proyav,.fakt.shir .pk-o.pk-perev{overflow:visible}
-.fakt.shir .pk-s{grid-area:1/1;display:block;margin:0;visibility:hidden;text-align:left}
-.fakt.shir .pk-s.pk-on,.fakt.shir .pk-s.pk-uh{visibility:visible}
-.pk-lenta .pk-on.pk-go{animation:pk-l-vh var(--pk-t) cubic-bezier(.2,.8,.2,1) both}
-.pk-lenta .pk-uh{animation:pk-l-uh var(--pk-t) cubic-bezier(.4,0,.6,1) both}
-@keyframes pk-l-vh{from{transform:translateY(var(--pk-sdvig));opacity:0}to{transform:none;opacity:1}}
-@keyframes pk-l-uh{from{transform:none;opacity:1}to{transform:translateY(calc(-1 * var(--pk-sdvig)));opacity:0}}
-.pk-perev.pk-flip{animation:pk-flip var(--pk-t) cubic-bezier(.45,0,.55,1) both}
-.pk-perev .pk-uh{visibility:hidden}
-@keyframes pk-flip{0%{transform:perspective(300px) rotateX(0)}50%{transform:perspective(300px) rotateX(90deg)}50.01%{transform:perspective(300px) rotateX(-90deg)}100%{transform:perspective(300px) rotateX(0)}}
-.pk-proyav .pk-on.pk-go{animation:pk-p-vh var(--pk-t) ease-out both}
-.pk-proyav .pk-uh{animation:pk-p-uh var(--pk-t) ease-in both}
-@keyframes pk-p-vh{from{opacity:0;filter:blur(var(--pk-razmyt));transform:scale(1.08)}to{opacity:1;filter:none;transform:none}}
-@keyframes pk-p-uh{from{opacity:1;filter:none;transform:none}to{opacity:0;filter:blur(var(--pk-razmyt));transform:scale(.92)}}
+/* длинная плитка «Программа для macOS» — синяя, как кнопки (слово владельца 27.12); цвет — --pl-shir-fon */
+:root{--pl-shir-fon:#2F5FD6}
+.fakty.chern .fakt.shir{background:var(--pl-shir-fon)}
 .fakt.shir b{font-size:var(--pl-shir-shrift)}.fakt.shir span{margin:0;font-size:var(--pl-shir-shrift);font-weight:500;letter-spacing:-.035em}
 /* «на прибыль»: один мягкий блик, когда оффер встал на место */
 .pribyl{background:linear-gradient(100deg,var(--ink) 38%,var(--blik-cvet) 50%,var(--ink) 62%) 100% 0 / 260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -249,7 +234,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <main class="hero" id="verh">
 <h1 id="ofer"><span class="tiho">Забудь про монтаж</span><br>Займись <span class="pribyl">прибылью</span></h1>
 <p class="pod v1">Рилсомёт сам смонтирует<br>до 20 разговорных Reels за&nbsp;ночь в&nbsp;твоём стиле&nbsp;<span class="vmeste">за&nbsp;<span class="nol" id="nol">0&nbsp;минут</span></span></p>
-<div class="scena-o pr-sprava pf-sin pd-tem pt-chern pp-net" id="scena-o"><div class="scena" id="scena" role="img" aria-label="Ночью Claude сам забирает видео из галереи телефона, режет паузы, ставит субтитры, анимации и музыку и к утру возвращает готовый Reels в галерею. Твоё время — 0 минут"></div><div class="polosa" id="polosa" aria-hidden="true"></div></div>
+<div class="scena-o pr-sprava pf-sin pd-tem pt-chern pp-net" id="scena-o"><div class="scena" id="scena" role="img" aria-label="Ночью Рилсомёт сам забирает видео из галереи телефона, режет паузы, ставит субтитры, анимации и музыку и к утру возвращает готовый Reels в галерею. Твоё время — 0 минут"></div><div class="polosa" id="polosa" aria-hidden="true"></div></div>
 <p class="pdp pdp-nad" id="pdp">для разговорных Reels / UGC / экспертов</p>
 <script>
 // строчка «для разговорных Reels / UGC»: класс pdp-nad — под подзаголовком (над анимацией), иначе — под анимацией
@@ -260,21 +245,9 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <div class="fakty chern">
 <div class="fakt"><b>0 мин</b><span>на монтаж</span></div>
 <div class="fakt"><b>твой</b><span>стиль</span></div>
-<div class="fakt bezh"><b>~20р</b><span>за 1 Reels</span></div>
-<div class="fakt shir"><b>Программа для macOS</b><span>+ <span class="pk-o pk-perev" id="pk-kx" aria-label="Claude или Codex"><span class="pk-s pk-on">Claude</span><span class="pk-s" aria-hidden="true">Codex</span></span></span></div>
+<div class="fakt bezh"><b>от 20р</b><span>за 1 Reels</span></div>
+<div class="fakt shir"><b>Программа для macOS</b></div>
 </div>
-<script>
-// «+ Claude / + Codex» в длинной плитке первого экрана: раз в --pk-pauza сменяет слово; как именно — класс у #pk-kx
-{ const o = document.getElementById('pk-kx'), s = o.querySelectorAll('.pk-s'); let i = 0;
-  const sek = (v, z) => { const x = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); const n = parseFloat(x); return isNaN(n) ? z : (x.endsWith('ms') ? n : n * 1000); };
-  const shag = () => { const t = sek('--pk-t', 450), staroe = s[i]; i = (i + 1) % s.length; const novoe = s[i];
-    s.forEach((e) => e.classList.remove('pk-on', 'pk-uh', 'pk-go')); void o.offsetWidth;
-    if (o.classList.contains('pk-perev')) { o.classList.remove('pk-flip'); void o.offsetWidth; o.classList.add('pk-flip'); staroe.classList.add('pk-on'); setTimeout(() => { staroe.classList.remove('pk-on'); novoe.classList.add('pk-on'); }, t / 2); }
-    else { staroe.classList.add('pk-uh'); novoe.classList.add('pk-on', 'pk-go'); setTimeout(() => staroe.classList.remove('pk-uh'), t); }
-    s.forEach((e) => e.setAttribute('aria-hidden', e === novoe ? 'false' : 'true'));
-    setTimeout(shag, Math.max(t, sek('--pk-pauza', 1000))); };
-  setTimeout(shag, sek('--pk-pauza', 1000)); }
-</script>
 </main>
 <script>
 // Вступление (слово владельца 08.12): оффер крупно по центру → через паузу уезжает на своё место → остальное появляется;
@@ -748,11 +721,11 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 <div class="kr-lenta"><span class="kr-tochka" aria-hidden="true"></span>
 <ol class="kr-sp">
 <li><span class="kr-p1">Ты только снимаешь рилсы</span></li>
-<li>Claude/Codex забирает из&nbsp;галереи</li>
+<li>Рилсомёт забирает их из&nbsp;галереи</li>
 <li>Вырезает паузы</li>
 <li>Убирает повторы и&nbsp;оговорки</li>
 <li>Накладывает субтитры</li>
-<li>Затем скрины и&nbsp;фото</li>
+<li>Затем скрины, фото и видео</li>
 <li>Потом анимации по&nbsp;смыслу</li>
 <li>И в конце музыку и&nbsp;звуки</li>
 <li>Reels готов</li>
@@ -761,7 +734,7 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 </ol>
 </div>
 </div>
-<div class="kr-bp-o"><div class="kr-bp-v"><p class="kr-bp"><b>0 ручных правок после))<br></b><br>Система устроена так, чтобы делать идеальный Reels сразу и&nbsp;без&nbsp;твоего участия&nbsp;— 0&nbsp;минут.</p></div></div>
+<div class="kr-bp-o"><div class="kr-bp-v"><p class="kr-bp"><b>Не нужно ничего править руками&nbsp;</b>— Система устроена так, чтобы делать идеальный Reels сразу и&nbsp;без&nbsp;твоего участия&nbsp;— 0&nbsp;минут.</p></div></div>
 </div>
 </section>
 <script>
@@ -1020,11 +993,11 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 </style>
 <section class="sv vk-chernplashka" id="stil" aria-labelledby="sv-zag">
 <h2 id="sv-zag">А что по стилю?</h2>
-<p>Бери готовый или создай свой<br>прямо через чат в&nbsp;Claude / Codex. Создавай&nbsp;анимации, шрифты<br>и визуал любого уровня<br><span class="sv-vkus">на свой вкус.</span><br><br></p>
-<div class="sv-an" id="stil-an" role="img" aria-label="В окне правки курсор Claude открывает вкладку «Сцены» и большое окно библиотеки: нажимает на карточки — анимации играют, листает дальше, перебирает варианты и копирует один. Потом в чате Claude печатают просьбу сделать новую анимацию, задачник проходит шаги, и после обновления окна новая сцена «Удаляю приложение» уже в «Сценах»."></div>
+<p>Бери готовый или адаптируй любую деталь, шрифт, палитру..<br><span class="sv-vkus">на свой вкус.</span><br><br></p>
+<div class="sv-an" id="stil-an" role="img" aria-label="В окне правки курсор «Рилсомёт» открывает вкладку «Сцены» и большое окно библиотеки: нажимает на карточки — анимации играют, листает дальше, перебирает варианты и копирует один. Потом в чате Claude печатают просьбу сделать новую анимацию, задачник проходит шаги, и после обновления окна новая сцена «Удаляю приложение» уже в «Сценах»."></div>
 <button type="button" class="kn" data-bron>хочу себе</button>
 </section>
-<script src="demo-stil/stil.js"></script>
+<script src="demo-stil/stil.js?v=2026-12-27"></script>
 <script>{ try { rilsometStil(document.getElementById('stil-an'), 'demo-stil/', 'demo/rolik.mp4'); } catch (e) { console.error(e); } }</script>
 
 <style>
@@ -1060,29 +1033,6 @@ html.vst-idet .hero>:not(h1),html.vst-idet .nav,html.vst-idet .nav-pol{opacity:0
 </section>
 <script src="demo-zl/zl.js"></script>
 <script>{ try { rilsometZaletelTekst(document.getElementById('zl-zag')); rilsometZaletel(document.getElementById('zl-an'), 'demo-zl/'); } catch (e) { console.error(e); } }</script>
-
-<style>
-/* «Себестоимость 1 Reels ~20р» (слово владельца 09.12 16:29, вид — 16:37): маленький чёрный блок сразу после «Reels не залетел?» —
-   одна строка чёрным; не влезает — шрифт сам чуть уменьшается, строка не ломается. Тексты — sait/teksty/sebestoimost.md.
-   Ручки — --sb-* (подбираются в образце). */
-:root{--sb-verh:-45px;--sb-niz:56px;--sb-pole:15px;--sb-k-pole:20px;--sb-k-bok:18px;--sb-radius:22px;--sb-fon:#000000;--sb-cvet:#FFFFFF;--sb-cvet-cifra:#A9C1FF;--sb-shrift:16px;--sb-ves:400}
-.sb{max-width:680px;margin:var(--sb-verh) auto 0;padding:0 var(--sb-pole) var(--sb-niz)}
-.sb-k{padding:var(--sb-k-pole) var(--sb-k-bok);border-radius:var(--sb-radius);background:var(--sb-fon);text-align:center}
-.sb p{margin:0;white-space:nowrap;font-size:var(--sb-shrift);font-weight:var(--sb-ves);line-height:1.2;letter-spacing:-.02em;color:var(--sb-cvet)}
-.sb p b{font-weight:inherit;color:var(--sb-cvet-cifra)}
-</style>
-<section class="sb" id="sebest" aria-label="Себестоимость одного Reels — около 20 рублей">
-<div class="sb-k"><p id="sb-tekst">Себестоимость 1&nbsp;Reels <b>~20р</b></p></div>
-</section>
-<script>
-// строка себестоимости всегда в одну строку: не влезает в карточку — шрифт сам чуть уменьшается
-{ const e = document.getElementById('sb-tekst'); let idet = false;
-  const vlez = () => { if (idet) return; idet = true; e.style.fontSize = ''; const w = e.clientWidth, sw = e.scrollWidth;
-    if (w && sw > w) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * w / sw * .98) + 'px'; idet = false; };
-  addEventListener('resize', window.__shir(vlez)); addEventListener('load', vlez); if (document.fonts) document.fonts.ready.then(vlez);
-  new MutationObserver(() => requestAnimationFrame(vlez)).observe(e, {childList: true, subtree: true, characterData: true});
-  new MutationObserver(() => requestAnimationFrame(vlez)).observe(document.documentElement, {attributes: true, attributeFilter: ['style']}); vlez(); }
-</script>
 
 <style>
 /* Блок 2 «Сколько ты теряешь на монтаже» — один блок вместо двух (слово владельца 07.12 16:58): таблица «Было → Стало» с цифрами
@@ -1233,7 +1183,7 @@ const schet = () => {
 	const z = zn[vkl];
 	STROKI[vkl].forEach(([, b, st], i) => { stroki.querySelector(`[data-b="${i}"]`).textContent = b(z); stroki.querySelector(`[data-s="${i}"]`).innerHTML = st(z); });
 	sn.textContent = SN[vkl];
-	// «есть монтажёр» — про деньги: экономия = роликов в месяц × (монтажёру за ролик − себестоимость 20 ₽) (слово владельца 08.12 11:14)
+	// «есть монтажёр» — про деньги: экономия = роликов в месяц × (монтажёру за ролик − за ролик 20 ₽) (слово владельца 08.12 11:14)
 	itogo.innerHTML = vkl === 'mon'
 		? `Итого: ты экономишь<br><span>${ch(z.rd * DNEY * (z.cena - SEBEST))}\u00A0₽ в\u00A0месяц</span> и\u00A0можешь<br>делать ${razS(raz(z)).replace(/ /g, '\u00A0')} больше<br>охвата и прибыли`
 		: `Итого: ты можешь<br>делать\u00A0<span>${razS(raz(z)).replace(/ /g, '\u00A0')}</span> больше<br>охвата и\u00A0прибыли, не\u00A0тратя<br>на\u00A0это <em class="tiho">ни\u00A0минуты</em>`;
@@ -1272,8 +1222,8 @@ window.__BS = {igrat};
 /* Блок «Что нужно для работы» — тексты sait/teksty/chto-nuzhno.md; размеры и цвета — переменные --n-* в :root, вид — класс у .nz (v-chern / v-belye / v-golubye) */
 /* фон блока «Что нужно для работы» — бежевый Scrapbook (слово владельца 08.12) */
 :root{--n-fon-bloka:#F6EEDC;--n-r-zazor:8px;--n-r-radius:18px;--n-r-vys:84px;--n-r-pole-pl:14px;--n-r-znachok:26px;--n-r-zn-sl:8px;--n-r-slovo:13.5px}
-/* раскладка плиток — класс у .nz: r-dve (две строки по две) / r-ryad (все четыре в одну строку, слово владельца 08.12 11:14); ручки строки — --n-r-* */
-.nz.r-ryad .nz-s{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--n-r-zazor)}
+/* раскладка плиток — класс у .nz: r-dve (две сверху, третья во всю ширину) / r-ryad (все три в одну строку, слово владельца 08.12 11:14); ручки строки — --n-r-* */
+.nz.r-ryad .nz-s{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--n-r-zazor)}
 .nz.r-ryad .nz-p{min-height:var(--n-r-vys);padding:var(--n-r-pole-pl) 2px;border-radius:var(--n-r-radius)}
 .nz.r-ryad .nz-p svg{width:var(--n-r-znachok);height:var(--n-r-znachok);margin-bottom:var(--n-r-zn-sl)}
 .nz.r-ryad .nz-p b{font-size:var(--n-r-slovo);letter-spacing:-.02em;white-space:nowrap}
@@ -1281,6 +1231,7 @@ window.__BS = {igrat};
 .nz{width:calc(100% - 2 * var(--n-pole));max-width:650px;margin:var(--n-verh) auto var(--n-niz);padding:calc(var(--n-otst-verh) - .22 * var(--n-zag)) var(--n-k-pole) var(--n-otst-niz);text-align:center;background:var(--n-fon-bloka);border-radius:var(--n-k-radius)}
 .nz h2{margin:0;font-weight:500;font-size:var(--n-zag);line-height:1.1;letter-spacing:-.03em;text-wrap:balance}
 .nz-s{display:grid;grid-template-columns:1fr 1fr;gap:var(--n-zazor);margin-top:var(--n-otst)}
+.nz.r-dve .nz-p:last-child{grid-column:1/-1}
 .nz-p{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--n-vys);padding:var(--n-pole-pl) 10px;border-radius:var(--n-radius);overflow:hidden;
  background:linear-gradient(180deg,color-mix(in srgb,var(--n-pl-fon) 88%,#fff) 0%,var(--n-pl-fon) 55%);color:var(--n-pl-tekst);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 .5px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.08),0 12px 28px -10px rgba(0,0,0,.35)}
@@ -1298,46 +1249,16 @@ window.__BS = {igrat};
 .nz.v-golubye .nz-p{background:color-mix(in srgb,var(--sin) calc(var(--n-ton) * 100%),#fff);color:var(--ink);box-shadow:none}
 .nz.v-golubye .nz-p::after{display:none}
 .nz.v-golubye .nz-p svg{color:var(--sin)}
-/* плитка «Claude / Codex» (слово владельца 14.12): слово и значок сменяются раз в --kx-pauza; вид — класс у .nz:
-   kx-lenta (лента вверх) / kx-perev (плитка переворачивается) / kx-proyav (растворение и проявление); длительность — --kx-t */
-:root{--kx-pauza:1.55s;--kx-t:.45s;--kx-sdvig:110%;--kx-razmyt:6px}
-.nz-kx{display:grid;place-items:center}
-.kx-s{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden}
-.kx-s.kx-on,.kx-s.kx-uh{visibility:visible}
-.nz.kx-lenta .kx-on.kx-go{animation:kx-l-vh var(--kx-t) cubic-bezier(.2,.8,.2,1) both}
-.nz.kx-lenta .kx-uh{animation:kx-l-uh var(--kx-t) cubic-bezier(.4,0,.6,1) both}
-@keyframes kx-l-vh{from{transform:translateY(var(--kx-sdvig));opacity:0}to{transform:none;opacity:1}}
-@keyframes kx-l-uh{from{transform:none;opacity:1}to{transform:translateY(calc(-1 * var(--kx-sdvig)));opacity:0}}
-.nz.kx-perev .nz-kx.kx-flip{animation:kx-flip var(--kx-t) cubic-bezier(.45,0,.55,1) both}
-.nz.kx-perev .kx-uh{visibility:hidden}
-@keyframes kx-flip{0%{transform:perspective(420px) rotateX(0)}50%{transform:perspective(420px) rotateX(90deg)}50.01%{transform:perspective(420px) rotateX(-90deg)}100%{transform:perspective(420px) rotateX(0)}}
-.nz.kx-proyav .kx-on.kx-go{animation:kx-p-vh var(--kx-t) ease-out both}
-.nz.kx-proyav .kx-uh{animation:kx-p-uh var(--kx-t) ease-in both}
-@keyframes kx-p-vh{from{opacity:0;filter:blur(var(--kx-razmyt));transform:scale(1.08)}to{opacity:1;filter:none;transform:none}}
-@keyframes kx-p-uh{from{opacity:1;filter:none;transform:none}to{opacity:0;filter:blur(var(--kx-razmyt));transform:scale(.92)}}
 </style>
-<section class="nz v-chern r-ryad kx-lenta" id="nuzhno" aria-labelledby="nz-zag">
+<section class="nz v-chern r-ryad" id="nuzhno" aria-labelledby="nz-zag">
 <h2 id="nz-zag">это всё что нужно</h2>
 <div class="nz-s">
 <div class="nz-p"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4.5" y="5.5" width="23" height="16" rx="2.2"/><path d="M1.5 24.5h29a1.7 1.7 0 0 1-1.7 1.7H3.2a1.7 1.7 0 0 1-1.7-1.7zM13.4 24.5h5.2"/></svg><b>Mac</b></div>
 <div class="nz-p"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9.5" y="2.5" width="13" height="27" rx="3.4"/><rect class="z" x="13.9" y="5" width="4.2" height="1.7" rx=".85"/></svg><b>iPhone</b></div>
 <div class="nz-p"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8.6 26h15.2a6.9 6.9 0 0 0 1-13.73A9.6 9.6 0 0 0 7.5 13.4 6.35 6.35 0 0 0 8.6 26z"/></svg><b>iCloud</b></div>
-<div class="nz-p nz-kx" id="nz-kx" aria-label="Claude или Codex"><span class="kx-s kx-on"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4.5c.95 5.9 4.6 9.55 11.5 11.5-6.9 1.95-10.55 5.6-11.5 11.5-.95-5.9-4.6-9.55-11.5-11.5 6.9-1.95 10.55-5.6 11.5-11.5z"/></svg><b>Claude</b></span><span class="kx-s" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="5.5" width="25" height="21" rx="5"/><path d="M9.5 12.5l4 3.5-4 3.5M16.5 20h6"/></svg><b>Codex</b></span></div>
 </div>
-<p class="nz-tx" id="nz-tx">Программа ставится в 1 клик,<br>тебе остаётся только снимать.</p>
+<p class="nz-tx" id="nz-tx">Программа ставится и настраивается<br>в 1 клик, тебе остаётся только снимать.</p>
 </section>
-<script>
-// плитка «Claude / Codex»: раз в --kx-pauza сменяет слово и значок; как именно — класс у блока (kx-lenta / kx-perev / kx-proyav)
-{ const p = document.getElementById('nz-kx'), bl = document.getElementById('nuzhno'), s = p.querySelectorAll('.kx-s'); let i = 0;
-  const sek = (v, z) => { const x = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); const n = parseFloat(x); return isNaN(n) ? z : (x.endsWith('ms') ? n : n * 1000); };
-  const shag = () => { const t = sek('--kx-t', 450), staroe = s[i]; i = (i + 1) % s.length; const novoe = s[i];
-    s.forEach((e) => e.classList.remove('kx-on', 'kx-uh', 'kx-go')); void p.offsetWidth;
-    if (bl.classList.contains('kx-perev')) { p.classList.remove('kx-flip'); void p.offsetWidth; p.classList.add('kx-flip'); staroe.classList.add('kx-on'); setTimeout(() => { staroe.classList.remove('kx-on'); novoe.classList.add('kx-on'); }, t / 2); }
-    else { staroe.classList.add('kx-uh'); novoe.classList.add('kx-on', 'kx-go'); setTimeout(() => staroe.classList.remove('kx-uh'), t); }
-    s.forEach((e) => e.setAttribute('aria-hidden', e === novoe ? 'false' : 'true'));
-    setTimeout(shag, Math.max(t, sek('--kx-pauza', 1000))); };
-  setTimeout(shag, sek('--kx-pauza', 1000)); }
-</script>
 <script>
 // строка под значками: строки — ровно там, где перенос; если самая длинная не влезает в блок — шрифт сам чуть уменьшается
 { const e = document.getElementById('nz-tx'); let idet = false;
@@ -1851,11 +1772,6 @@ body.zv-niz .qa-zv i{width:auto;height:auto;background:none}
 <h3>Что нужно</h3>
 <div class="qa-sp">
 <div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o5"><span>Какой Mac подойдёт?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o5"><div><p>Любой.</p></div></div></div>
-<div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o6"><span>Какая подписка нужна?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o6"><div><p>Claude или ChatGPT, от $20 в&nbsp;месяц. Чем больше подписка — тем больше роликов.</p></div></div></div>
-<div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o7"><span>Сколько роликов тянет подписка?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o7"><div><p>На Claude примерно: Pro ($20) — 2–3 в день, Max ($100) — около 13, Max ($200) — 20 и больше. Для Codex назовём после замера.</p></div></div></div>
-<div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o8"><span>Что делать, если нет ни Claude, ни ChatGPT?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o8"><div><p>Внутри пошаговая инструкция, как оформить и оплатить.</p></div></div></div>
-<div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o9"><span>С какими нейросетями работает?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o9"><div><p>С Claude и Codex. Выбираешь ту, на&nbsp;которую у&nbsp;тебя уже есть подписка.</p></div></div></div>
-<div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o12"><span>У меня уже есть ChatGPT. Подойдёт?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o12"><div><p>Да. Codex — помощник от&nbsp;создателей ChatGPT, он уже входит в&nbsp;твою подписку. Ничего докупать не&nbsp;нужно.</p></div></div></div>
 <div class="qa-v"><button type="button" class="qa-q" aria-expanded="false" aria-controls="qa-o10"><span>Сколько стоит?</span><i aria-hidden="true"></i></button><div class="qa-o" id="qa-o10"><div><p>Стоимость назовём к открытию продаж. Бронь сейчас — место за тобой и спец условия.</p></div></div></div>
 </div>
 </div></div>
@@ -1925,7 +1841,7 @@ body.zv-obv .zv-kn{background:transparent;color:var(--sin);box-shadow:inset 0 0 
 <p class="pv-snoska">* Instagram принадлежит компании Meta, признанной экстремистской организацией и&nbsp;запрещённой в&nbsp;России</p>
 </footer>
 
-<script src="demo/demo.js?v=2026-12-14c"></script><!-- ?v= — новая версия анимации доходит сразу, без старой копии в памяти браузера; поменял demo.js — поменяй дату -->
+<script src="demo/demo.js?v=2026-12-27"></script><!-- ?v= — новая версия анимации доходит сразу, без старой копии в памяти браузера; поменял demo.js — поменяй дату -->
 <script>
 // первая анимация стартует, когда шрифт оффера уже пришёл: её видео (~2 МБ) не отнимают у телефона первые секунды —
 // оффер появляется сразу и при первом заходе (замечание владельца 08.12 11:55); пока идёт вступление, сцену всё равно не видно
@@ -1938,7 +1854,7 @@ body.zv-obv .zv-kn{background:transparent;color:var(--sin);box-shadow:inset 0 0 
    текст лежит так же, как на телефоне. Убрать, когда будет сделана компьютерная версия. */
 @media (min-width:600px){
   .nav{max-width:430px;margin:0 auto}
-  .hero,.kr,.sv,.zl,.sb,.vs,.nz,.fin,.qa{max-width:430px}
+  .hero,.kr,.sv,.zl,.vs,.nz,.fin,.qa{max-width:430px}
   .br{max-width:430px}
   .pv{max-width:430px}
   .hero h1{font-size:calc((430px - 2 * var(--pole-ofer))/12.1)} /* как на телефоне шириной 430 */

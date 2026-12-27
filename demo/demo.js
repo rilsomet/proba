@@ -495,7 +495,7 @@ ${c(BOK, 71, 106, 43, 200, 71)}<div class="${PR}-url" style="left:306px;top:80px
  <div class="${PR}-mac"><div class="${PR}-shad"></div><div class="${PR}-base"><i></i></div><div class="${PR}-lid"><div class="${PR}-scr">
   ${ramkaHTML(data.ramka)}<div class="${PR}-cont"><div class="${PR}-pg">${pg}</div></div>
  </div></div></div>${vern ? `<div class="${PR}-vfl" data-a="vfl" style="position:absolute"></div>` : ""}
-</div>${reelHTML()}<div class="${PR}-fx" data-a="fx"></div><div class="${PR}-psub" data-a="psub"></div>${curHTML("cur", "Claude")}`)}</div>`;
+</div>${reelHTML()}<div class="${PR}-fx" data-a="fx"></div><div class="${PR}-psub" data-a="psub"></div>${curHTML("cur", "\u0420\u0438\u043B\u0441\u043E\u043C\u0451\u0442")}`)}</div>`;
     const $ = (a) => root.querySelector(`[data-a="${a}"]`);
     const $$ = (p) => Array.from(root.querySelectorAll(`[data-a^="${p}"]`));
     $("dl").style.display = "none";
@@ -1220,7 +1220,7 @@ ${c(BOK, 71, 106, 43, 200, 71)}<div class="${PR}-url" style="left:306px;top:80px
   var pervyy_ekran_podpisi_default = {
     _: "\u041F\u043E\u0434\u043F\u0438\u0441\u0438 \u043D\u0430 \u043F\u043B\u0430\u0448\u043A\u0435 \u043A\u0443\u0440\u0441\u043E\u0440\u0430 \xABClaude\xBB \u0432 \u0430\u043D\u0438\u043C\u0430\u0446\u0438\u0438 \u043F\u0435\u0440\u0432\u043E\u0433\u043E \u044D\u043A\u0440\u0430\u043D\u0430 (\u0441\u043B\u043E\u0432\u043E \u0432\u043B\u0430\u0434\u0435\u043B\u044C\u0446\u0430 07.12): \u0447\u0442\u043E Claude \u0434\u0435\u043B\u0430\u0435\u0442 \u2014 \u043D\u0435 \u0431\u043E\u043B\u044C\u0448\u0435 \u0434\u0432\u0443\u0445 \u0441\u043B\u043E\u0432, \u0441\u0442\u0440\u043E\u0447\u043D\u044B\u043C\u0438. seychas \u2014 \u0447\u0442\u043E \u0434\u0435\u043B\u0430\u0435\u0442 \u0441\u0435\u0439\u0447\u0430\u0441, sdelal \u2014 \u0447\u0442\u043E \u0441\u0434\u0435\u043B\u0430\u043B; \u043A\u0430\u043A\u043E\u0439 \u043D\u0430\u0431\u043E\u0440 \u043F\u043E\u043A\u0430\u0437\u044B\u0432\u0430\u0442\u044C, \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u0442 \u0432\u043B\u0430\u0434\u0435\u043B\u0435\u0446 \u0432 \u043E\u0431\u0440\u0430\u0437\u0446\u0435 (nastroyki.ts \u2192 podpisi). delo \u2014 \u0434\u0435\u043B\u043E \u0438\u0437 \u0434\u0435\u043C\u043E (sait/demo-montazh/src/nastroyki.ts); start \u2014 \u043D\u0430\u0447\u0430\u043B\u043E \u0446\u0438\u043A\u043B\u0430. \u0420\u0430\u0441\u043A\u0430\u0434\u0440\u043E\u0432\u043A\u0430 \u2014 sait/teksty/pervyy-ekran-animaciya.md.",
     dela: [
-      { delo: "start", seychas: "Claude", sdelal: "Claude" },
+      { delo: "start", seychas: "\u0420\u0438\u043B\u0441\u043E\u043C\u0451\u0442", sdelal: "\u0420\u0438\u043B\u0441\u043E\u043C\u0451\u0442" },
       { delo: "zabral", seychas: "\u0437\u0430\u0431\u0438\u0440\u0430\u044E \u0432\u0438\u0434\u0435\u043E", sdelal: "\u0437\u0430\u0431\u0440\u0430\u043B \u0432\u0438\u0434\u0435\u043E" },
       { delo: "rez", seychas: "\u0440\u0435\u0436\u0443 \u043F\u0430\u0443\u0437\u044B", sdelal: "\u043E\u0431\u0440\u0435\u0437\u0430\u043B \u043F\u0430\u0443\u0437\u044B" },
       { delo: "sub", seychas: "\u0441\u0442\u0430\u0432\u043B\u044E \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u044B", sdelal: "\u043D\u0430\u043B\u043E\u0436\u0438\u043B \u0441\u0443\u0431\u0442\u0438\u0442\u0440\u044B" },

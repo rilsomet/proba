@@ -239,6 +239,7 @@ function rilsometStil(host, put, rolik) {
     const sr = (e) => e.offsetTop + 14; prLn.style.left = (PROG.liniya - PROG.x) + 'px'; prLn.style.top = sr(prIt[0]) - 14 + 'px'; prLn.style.height = (sr(prIt[prIt.length - 1]) - sr(prIt[0]) + 28) + 'px'; prRasstavleno = true; };
 
   let tSeychas = 0, zamorozka = false, temp = 1;
+  const zagruzheno = (e, w) => { for (let i = 0; i < e.buffered.length; i++) if (w >= e.buffered.start(i) && w <= e.buffered.end(i) - 0.1) return true; return false; };
   const kadr = (t) => {
     tSeychas = t;
     const p = kamera(t); let pp = p;
@@ -294,10 +295,14 @@ function rilsometStil(host, put, rolik) {
     let rk = -1; KLIKI.forEach((x) => { if (t >= x && t < x + 0.45) rk = x; });
     if (rk >= 0) { const u = (t - rk) / 0.45; rip.style.transform = `translate(${q(c.x)}px,${q(c.y)}px) scale(${q(0.3 + 0.9 * eo(u))})`; op(rip, (1 - u) * 0.9 * k.op); } else op(rip, 0);
     op(vel, Math.max(1 - seg(t, 0, 0.35), seg(t, T.konec, NASTROYKI.dlina)));
-    // видео: играют, когда их видно; со своей секунды — с начала файла
+    // видео: играют, когда их видно; со своей секунды — с начала файла. Пока у видео нет готового кадра (медленный интернет), его
+    // не видно — на его месте стоит снимок окна, а не чёрный прямоугольник. Догоняем время только по уже загруженному куску и
+    // не чаще раза в секунду: перемотка в незагруженное место гасила кадр и тормозила всё
     V.forEach(({e}) => { const vid = e.style.opacity !== '0' && e.style.visibility !== 'hidden';
       const pr_ = temp; if (Math.abs(e.playbackRate - pr_) > 0.01) e.playbackRate = pr_;
-      if (e.dataset.a != null && vid && e.readyState > 0) { const d = e.duration || 99, w = ((t - +e.dataset.a) + +e.dataset.ot) % d; if (Math.abs(e.currentTime - w) > 0.3) e.currentTime = Math.max(0, w); }
+      const maska = e.readyState >= 2 ? '' : 'inset(100%)'; if (e.__maska !== maska) { e.__maska = maska; e.style.clipPath = maska; }
+      if (e.dataset.a != null && vid && e.readyState > 0) { const d = e.duration || 99, w = Math.max(0, ((t - +e.dataset.a) + +e.dataset.ot) % d);
+        if (Math.abs(e.currentTime - w) > 0.3 && (zamorozka || (!e.seeking && zagruzheno(e, w) && performance.now() - (e.__peremotka || 0) > 1000))) { e.__peremotka = performance.now(); e.currentTime = w; } }
       if (zamorozka) { if (!e.paused) e.pause(); return; }
       if (vid && e.paused) e.play().catch(() => {}); if (!vid && !e.paused) e.pause(); });
   };
@@ -305,7 +310,11 @@ function rilsometStil(host, put, rolik) {
   // загрузка снимков и видео — в свободную минуту браузера, а не посреди кадра листания (иначе соседний блок на миг подтормаживает);
   // картинки распаковываются в фоне
   const zagruzitSrazu = () => { st.querySelectorAll('img[data-src]').forEach((e) => { e.decoding = 'async'; e.src = e.dataset.src; });
-    st.querySelectorAll('[data-fon]').forEach((e) => { e.style.backgroundImage = `url(${e.dataset.fon})`; }); V.forEach(({e, src}) => { e.src = src; }); };
+    st.querySelectorAll('[data-fon]').forEach((e) => { e.style.backgroundImage = `url(${e.dataset.fon})`; });
+    // видео — по одному, в том порядке, в каком они нужны: иначе на медленном интернете семь видео делят его поровну и не готово ни одно
+    let n = 0; const dalshe = () => { const v = V[n++]; if (!v) return; let bylo = false; const ok = () => { if (bylo) return; bylo = true; dalshe(); };
+      v.e.addEventListener('canplaythrough', ok, {once: true}); v.e.addEventListener('error', ok, {once: true}); setTimeout(ok, 5000); v.e.src = v.src; };
+    dalshe(); };
   const zagruzit = () => { if (gruzim) return; gruzim = true; if (window.requestIdleCallback) requestIdleCallback(zagruzitSrazu, {timeout: 1200}); else setTimeout(zagruzitSrazu, 60); };
   const adres = new URLSearchParams(location.search), stop = adres.get('st');
   let t0 = null, igraet = false, raf = 0, nTemp = 0;
